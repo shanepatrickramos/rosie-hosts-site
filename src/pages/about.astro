@@ -1,0 +1,258 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import Expand from '@lucide/astro/icons/expand';
+import { site } from '@/lib/site';
+import { personSchema } from '@/lib/seo';
+
+import laughingPhoto from '@/assets/photos/rosie-laughing.jpg';
+import micPhoto from '@/assets/photos/rosie-on-the-mic.jpg';
+import smilingPhoto from '@/assets/photos/rosie-smiling.jpg';
+
+const crumbs = [{ name: 'About', path: '/about' }];
+
+const traits = [
+  {
+    word: 'Bubbly.',
+    line: 'Light, warm and quick to laugh. Never stiff.',
+    text: "I laugh easily and I laugh loudly, and it's contagious. Your titas will be giggling by the second game, promise.",
+  },
+  {
+    word: 'Friendly.',
+    line: 'Talks to guests like friends.',
+    text: "I learn names, I find the lola in the back row, and I make the shy cousin feel like the guest of honor. No script-reading robot here.",
+  },
+  {
+    word: 'Energetic.',
+    line: 'Keeps the room moving and the program on cue.',
+    text: "When the energy dips after dinner, I bring it right back up. When the program runs late, I quietly pull it back on time.",
+  },
+];
+
+const matters = [
+  { title: 'The program flows.', text: 'No dead air between the march, the speeches and the cake. I bridge every gap so nobody reaches for their phone.' },
+  { title: 'The energy stays up.', text: 'I read the room all night. Quiet crowd? Games. Rowdy barkada? I channel it into the dance floor.' },
+  { title: 'The timing holds.', text: "I keep one eye on the clock, so dinner isn't cold, the venue isn't charging overtime, and you still get your last dance." },
+  { title: 'Every guest feels included.', text: 'From the lolas to the plus-ones who know nobody, I make sure everyone feels part of the party, in English, Filipino or Taglish.' },
+  { title: 'Your coordinator gets a partner.', text: "I sync with your coordinator before and during the event, so changes happen smoothly and you never have to leave your seat to fix anything." },
+];
+
+const languages = [
+  { name: 'English', example: '"Ladies and gentlemen, please welcome the new Mr. and Mrs.!"', use: 'For formal moments, corporate programs and mixed crowds with foreign guests.' },
+  { name: 'Filipino', example: '"Palakpakan po natin ang ating debutante!"', use: 'For the lolos and lolas, heartfelt tributes and moments that hit closer to home.' },
+  { name: 'Taglish', example: '"Grabe, that first dance! Sino pa ang umiiyak dito?"', use: 'My home base. Quick, playful and exactly how your barkada actually talks.' },
+];
+
+const funFacts = [
+  'I always bring a backup mic battery, a printed program and a pen. Always.',
+  'My pre-show ritual: {{TODO: pre-show ritual, e.g. a song or a snack}}.',
+  "The best game I've ever hosted: {{TODO: favorite game or funniest moment}}.",
+  'Farthest I have travelled for a gig: {{TODO: farthest venue}}.',
+];
+
+const bts = await Promise.all(
+  [
+    { src: micPhoto, alt: 'Rosie on stage with a mic and cue cards in hand, gold drapes behind her', caption: 'Mid-program, cue cards ready. {{TODO: event and venue}}', position: 'center 18%' },
+    { src: laughingPhoto, alt: 'Rosie laughing beside white drapes and warm globe lights', caption: 'Caught laughing between segments. Happens a lot.', position: 'center 30%' },
+    { src: smilingPhoto, alt: 'Rosie smiling warmly at the camera in soft, golden light', caption: 'Ready for the march. {{TODO: event and venue}}', position: 'center 25%' },
+  ].map(async (p) => ({ ...p, full: await getImage({ src: p.src, width: Math.min(1280, p.src.width), format: 'webp' }) })),
+);
+---
+<BaseLayout
+  title="About Rose Gallo, Taglish events host | Rosie Hosts"
+  description="Meet Rosie, a bubbly, bilingual events host and Taglish emcee for weddings, debuts, birthdays and corporate events in Metro Manila, Cavite, Tagaytay and beyond."
+  og="about"
+  breadcrumbs={crumbs}
+  jsonLd={personSchema()}
+  signOffCta={false}
+>
+  <PageHero
+    label="About Rosie"
+    title="Hi, I'm"
+    accent="Rosie."
+    crumbs={crumbs}
+    photo={laughingPhoto}
+    photoAlt="Rosie laughing beside white drapes and warm globe lights"
+    photoPosition="center 30%"
+  >
+    <p>Rose Gallo on paper, Rosie on the mic. I host weddings, debuts, birthdays and corporate nights all over {site.areas.slice(0, 3).join(', ')} and beyond, and I take your program as seriously as I take your fun.</p>
+    <Fragment slot="actions">
+      <StickerButton href="/book/" track="cta_check_date" data-track-location="about_hero">Check my date</StickerButton>
+      <ArrowLink href="/gallery/#reels">Watch me host</ArrowLink>
+    </Fragment>
+  </PageHero>
+
+  <!-- Story -->
+  <section data-ground="white" class="section-y" aria-labelledby="story-title">
+    <div class="wrap grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <div class="flex flex-col items-start gap-4">
+        <SectionHeading id="story-title" label="01 · My story" title="How I got the" accent="mic." />
+        <p class="pill tilt mt-2 normal-case">{site.hashtag}</p>
+      </div>
+      <div class="story flex max-w-prose flex-col gap-4 text-lead text-body">
+        <p>It started with a borrowed mic. {'{{TODO: the first hosting story, e.g. "In 20XX, the emcee at my cousin\'s debut got stuck in EDSA traffic, and somebody pushed the mic into my hands."}}'} I was terrified for about thirty seconds. Then the room laughed at my first joke, and I was hooked.</p>
+        <p>Since then I've hosted {'{{TODO: number}}'} events, from intimate garden weddings in Tagaytay to company year-enders with {'{{TODO: biggest crowd}}'} people and a very nervous HR team. Every single one taught me something about reading a crowd.</p>
+        <p>What I love most is the moment a room turns. When strangers at table nine start cheering for each other in the games, when the groom's barkada finally gets up to dance, when a lola wipes her tears during the 18 roses. That's the job, for me. Not just reading the program, but making people feel something.</p>
+        <p>I also love the part nobody sees: the planning call, the script I write for your crowd, the quiet "five minutes, po" to your coordinator. I'm bubbly on stage, but behind the mic, I'm all about the details.</p>
+        <p class="font-display text-subhead font-semibold text-berry-ink">So if you want a host who's fun, on time and actually cares about your day, hi. That's me.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Personality -->
+  <section data-ground="champagne" class="section-y" aria-labelledby="traits-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <SectionHeading id="traits-title" label="02 · Personality" title="Three words, one" accent="Rosie.">
+        <p>If you remember nothing else about me, remember these.</p>
+      </SectionHeading>
+      <ul class="grid gap-3 lg:grid-cols-3 lg:gap-6">
+        {traits.map((t, i) => (
+          <li class="trait card flex flex-col gap-3 p-6 md:p-8" data-reveal style={`--reveal-i:${i}`}>
+            <span class="label">0{i + 1}</span>
+            <h3 class="trait-word font-display font-bold text-rosie-rose">{t.word}</h3>
+            <p class="font-medium text-berry-ink">{t.line}</p>
+            <p class="text-body">{t.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Why hosts matter -->
+  <section data-ground="ink" class="section-y" aria-labelledby="matter-title">
+    <div class="wrap grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <div class="flex flex-col items-start gap-6 lg:sticky lg:top-[96px] lg:self-start">
+        <SectionHeading id="matter-title" label="03 · Why it matters" title="A great host changes" accent="everything.">
+          <p>Your venue, food and decor set the stage. The host decides how the night actually feels. Here's what changes when the mic is in good hands.</p>
+        </SectionHeading>
+      </div>
+      <ol class="matter-list flex flex-col">
+        {matters.map((m, i) => (
+          <li class="matter-item grid grid-cols-[auto_1fr] gap-4 py-6 md:gap-6" data-reveal style={`--reveal-i:${i}`}>
+            <span class="matter-num font-display font-bold text-rosie-rose" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="flex flex-col gap-2">
+              <h3 class="text-subhead">{m.title}</h3>
+              <p class="text-(--g-soft)">{m.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Behind the scenes -->
+  <section data-ground="white" class="section-y" aria-labelledby="bts-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <SectionHeading id="bts-title" label="04 · Behind the scenes" title="Off-script" accent="moments.">
+          <p>A peek at the nights between the cue cards. Tap a photo to see it bigger.</p>
+        </SectionHeading>
+        <ArrowLink href="/gallery/" class="flex-none">See the gallery</ArrowLink>
+      </div>
+      <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
+        {bts.map((p, i) => (
+          <li class:list={[i === 0 && 'col-span-2 md:col-span-1']} data-reveal style={`--reveal-i:${i}`}>
+            <figure class="flex flex-col gap-3">
+              <a
+                href={p.full.src}
+                class="bts-item group relative block overflow-hidden rounded-lg bg-champagne-200"
+                data-lb-src={p.full.src}
+                data-lb-type="image"
+                data-lb-alt={p.alt}
+                data-lb-caption={p.caption}
+                data-lb-group="about-bts"
+                aria-label={`View larger: ${p.alt}`}
+              >
+                <Picture
+                  src={p.src}
+                  alt={p.alt}
+                  formats={['avif', 'webp']}
+                  widths={[240, 360, 480, 640, 853].filter((w) => w <= p.src.width)}
+                  sizes={i === 0 ? '(min-width: 48rem) 30vw, 100vw' : '(min-width: 48rem) 30vw, 50vw'}
+                  loading="lazy"
+                  class:list={['bts-img h-full w-full object-cover transition-[scale] duration-500 ease-out-soft group-hover:scale-105', i === 0 && 'bts-wide']}
+                  style={`object-position:${p.position}`}
+                />
+                <span class="bts-zoom absolute right-3 top-3 flex h-tap w-tap items-center justify-center rounded-pill bg-white text-berry-ink" aria-hidden="true"><Expand size={18} /></span>
+              </a>
+              <figcaption class="text-small text-soft">{p.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Languages -->
+  <section data-ground="champagne" class="section-y" aria-labelledby="lang-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <SectionHeading id="lang-title" label="05 · Languages" title="I speak your" accent="crowd.">
+        <p>Mixed crowd of balikbayans, titos and Gen Z cousins? I switch languages mid-sentence so nobody gets left out of the joke.</p>
+      </SectionHeading>
+      <ul class="grid gap-3 md:grid-cols-3 md:gap-6">
+        {languages.map((l, i) => (
+          <li class="card flex flex-col items-start gap-4 p-6" data-reveal style={`--reveal-i:${i}`}>
+            <h3 class:list={['pill', i === 2 ? 'tilt' : 'pill-soft']}>{l.name}</h3>
+            <p class="font-display text-card-title font-semibold text-berry-ink">{l.example}</p>
+            <p class="text-small text-soft">{l.use}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Fun facts -->
+  <section data-ground="white" class="section-y" aria-labelledby="facts-title">
+    <div class="wrap grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-12">
+      <SectionHeading id="facts-title" label="06 · Fun facts" title="Off the" accent="mic." />
+      <ul class="flex flex-col gap-3">
+        {funFacts.map((f, i) => (
+          <li class="fact flex items-start gap-4 rounded-lg border border-champagne-200 bg-champagne p-4" data-reveal style={`--reveal-i:${i}`}>
+            <span class="fact-dot mt-2 flex-none rounded-pill bg-rosie-rose" aria-hidden="true"></span>
+            <span class="text-base text-body">{f}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Closing CTA (the sign-off band below keeps the logo; its button is off so there is one ask) -->
+  <section data-ground="champagne" class="section-y border-t border-champagne-200" aria-labelledby="close-title">
+    <div class="wrap flex flex-col items-center gap-6 text-center">
+      <p class="pill tilt">Now booking · {site.bookingYear}</p>
+      <h2 id="close-title" class="text-headline">Your party, my <em class="accent">mic.</em></h2>
+      <p class="max-w-prose text-lead text-body">Tell me your date and I'll tell you if the mic is free, usually within 24 hours. Still deciding? Watch a reel or two first. I don't mind.</p>
+      <div class="flex flex-col items-center gap-x-6 gap-y-3 sm:flex-row">
+        <StickerButton href="/book/" size="lg" track="cta_check_date" data-track-location="about_close">Check my date</StickerButton>
+        <ArrowLink href="/gallery/#reels">Watch me host</ArrowLink>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .trait { container-type: inline-size; }
+  .trait-word {
+    font-size: clamp(2rem, 16cqi, 3.5rem);
+    line-height: 1;
+  }
+  .matter-item + .matter-item {
+    border-top: 1px solid var(--g-line);
+  }
+  .matter-item:first-child { padding-top: 0; }
+  .matter-num {
+    font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
+    line-height: 1;
+    min-width: 2ch;
+  }
+  .bts-img { aspect-ratio: 4 / 5; }
+  @media (width < 48rem) {
+    .bts-wide { aspect-ratio: 4 / 3; }
+  }
+  .bts-zoom { box-shadow: var(--sticker-edge); }
+  .fact-dot { width: 8px; height: 8px; }
+</style>

@@ -1,0 +1,62 @@
+---
+/**
+ * "What I host" card: photo, a label sticker straddling the photo edge, one-line promise, link.
+ * Hover: the card lifts on a hard edge and the label tilts.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+
+interface Props {
+  href: string;
+  title: string;
+  promise: string;
+  label: string;
+  image: ImageMetadata;
+  alt: string;
+  position?: string;
+  class?: string;
+}
+const { href, title, promise, label, image, alt, position = 'center 25%', class: cls } = Astro.props;
+const usable = [320, 480, 640, 960].filter((w) => w <= image.width);
+---
+<a href={href} class:list={['event-card card card-lift group flex h-full flex-col overflow-hidden', cls]}>
+  <div class="relative overflow-hidden bg-champagne-200" style="aspect-ratio:4/3">
+    <Picture
+      src={image}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={usable.length ? usable : [image.width]}
+      sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw"
+      loading="lazy"
+      class="absolute inset-0 h-full w-full object-cover transition-[scale] duration-500 ease-out-soft group-hover:scale-105"
+      style={`object-position:${position}`}
+    />
+  </div>
+  <div class="relative flex grow flex-col gap-2 p-6 pt-8">
+    <span class="event-label pill absolute left-6 top-0 -translate-y-1/2">{label}</span>
+    <h3 class="text-subhead">{title}</h3>
+    <p class="text-base text-soft">{promise}</p>
+    <span class="mt-auto inline-flex items-center gap-2 pt-4 font-semibold text-rose-600">
+      See how I host it
+      <ArrowRight size={18} aria-hidden="true" class="event-arrow" />
+    </span>
+  </div>
+</a>
+
+<style>
+  .event-label {
+    transition: rotate 220ms var(--ease-pop);
+    box-shadow: 0 2px 0 var(--rose-800);
+  }
+  .event-card:hover .event-label,
+  .event-card:focus-visible .event-label {
+    rotate: var(--sticker-tilt);
+  }
+  .event-arrow {
+    transition: translate 180ms var(--ease-pop);
+  }
+  .event-card:hover .event-arrow {
+    translate: 4px 0;
+  }
+</style>

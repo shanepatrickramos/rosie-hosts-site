@@ -1,0 +1,112 @@
+---
+/**
+ * /events: the four kinds of celebrations Rosie hosts, plus a home for everything else.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import EventCard from '@/components/ui/EventCard.astro';
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import { site } from '@/lib/site';
+import { serviceSchema } from '@/lib/seo';
+
+import heroPhoto from '@/assets/photos/rosie-on-the-mic.jpg';
+
+const crumbs = [{ name: 'Events', path: '/events/' }];
+const events = (await getCollection('events')).sort((a, b) => a.data.order - b.data.order);
+
+const everyEvent = [
+  { title: 'A pre-event call', text: 'We talk about your crowd, your program and the moments that matter most to you.' },
+  { title: 'A script for your crowd', text: 'Written for your guests, in English, Filipino or Taglish, never a copy-paste.' },
+  { title: 'A teammate for your coordinator', text: 'I sync with your planner, lights and sounds, so every cue lands.' },
+  { title: 'A clock-watcher', text: 'Your program finishes on time, and nobody notices me checking.' },
+];
+
+const others = ['Reunions', 'Baptisms', 'Anniversaries', 'School events', 'Engagement parties', 'Family days'];
+
+const description =
+  'Wedding host, debut host, birthday host and corporate emcee in Metro Manila, Cavite, Tagaytay and Laguna. Bubbly Taglish hosting for every kind of celebration.';
+---
+<BaseLayout
+  title="Events I host · Weddings, debuts, corporate | Rosie Hosts"
+  description={description}
+  og="events"
+  breadcrumbs={crumbs}
+  jsonLd={serviceSchema({ name: `Event hosting by ${site.person}`, serviceType: 'Events host and emcee', description, path: '/events/' })}
+>
+  <PageHero
+    label="Events"
+    title="Every kind of"
+    accent="celebration."
+    crumbs={crumbs}
+    photo={heroPhoto}
+    photoAlt="Rosie on stage with her mic and cue cards, smiling at the crowd in front of gold drapes"
+    photoPosition="center 18%"
+  >
+    <p>Weddings, debuts, birthdays and corporate nights. Different crowds, same promise: a program that flows and guests who actually have fun.</p>
+    <Fragment slot="actions">
+      <StickerButton href="/book/" size="lg" track="cta_check_date" data-track-location="events_hero">Check my date</StickerButton>
+      <ArrowLink href="/packages/">See packages</ArrowLink>
+    </Fragment>
+  </PageHero>
+
+  <!-- The four event types -->
+  <section data-ground="white" class="section-y" aria-labelledby="types-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <SectionHeading id="types-title" label="01 · What I host" title="Pick your" accent="party.">
+        <p>Tap your event to see what I do, a sample program and what other clients said.</p>
+      </SectionHeading>
+      <ul class="grid gap-x-3 gap-y-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+        {events.map((e, i) => (
+          <li data-reveal style={`--reveal-i:${i}`}>
+            <EventCard href={`/events/${e.id}/`} label={e.data.cardLabel} title={e.data.title} promise={e.data.promise} image={e.data.image} alt={e.data.imageAlt} position={e.data.imagePosition} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- What every event gets -->
+  <section data-ground="ink" class="section-y" aria-labelledby="every-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <SectionHeading id="every-title" label="02 · Always included" title="Whatever the party, you" accent="get me.">
+        <p>Big ballroom or backyard, these come with every booking.</p>
+      </SectionHeading>
+      <ol class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {everyEvent.map((item, i) => (
+          <li class="flex flex-col gap-3 border-t-2 border-rose-300 pt-4" data-reveal style={`--reveal-i:${i}`}>
+            <span class="font-display text-subhead font-bold text-rose-200" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="text-card-title">{item.title}</h3>
+            <p class="text-base text-(--g-soft)">{item.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Not sure where yours fits? -->
+  <section data-ground="champagne" class="section-y" aria-labelledby="other-title">
+    <div class="wrap">
+      <div class="card grid gap-8 p-6 md:grid-cols-[1fr_auto] md:items-center md:p-12">
+        <div class="flex flex-col items-start gap-4">
+          <SectionHeading id="other-title" label="Something else?" title="Not sure where yours" accent="fits?">
+            <p>If there's a crowd and a mic, I'm probably your girl. Tell me what you're planning and I'll tell you honestly if I'm the right host.</p>
+          </SectionHeading>
+          <ul class="flex flex-wrap gap-2" aria-label="Other events I host">
+            {others.map((o) => <li class="pill pill-soft">{o}</li>)}
+          </ul>
+        </div>
+        <div class="flex flex-col items-start gap-2 md:items-center">
+          <StickerButton href={site.messenger} variant="outline" target="_blank" rel="noopener" track="messenger_click" data-track-location="events_other">
+            <MessageCircle slot="icon" size={20} aria-hidden="true" />
+            Message me on Messenger
+          </StickerButton>
+          <ArrowLink href="/book/?event=other">Or tell me in the form</ArrowLink>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

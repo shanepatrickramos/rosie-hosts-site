@@ -1,0 +1,51 @@
+/* ==========================================================================
+   #RosieHosts brand tokens — copied verbatim from `Rosie Hosts/tokens.css`
+   (the brand kit is the source of truth; re-copy this block if the kit changes).
+
+   What lives here: colors, spacing, sticker edges, tilt, opacity.
+   What lives in global.css `@theme`: font families, radii and the fluid web
+   type scale (the kit's fixed-px type styles are tuned for print/social).
+   This is the ONLY file in the site allowed to contain raw hex values.
+   ========================================================================== */
+:root, [data-theme="light"] {
+  --rosie-rose: #d93a6c; /* Rosie Rose (RGB 217 58 108), the hero color. Use it for the sticker logo pill, the profile mark, accent words, personality words and the one call-to-action per layout. On champagne it is for text 24px+ or bold 19px+ only (4.1:1). White text on it (4.4:1) follows the same rule. The guide's small white labels on rose miss 4.5:1, so keep them bold and caps. */
+  --champagne: #fbf7f1; /* The daytime ground: about half of every layout. Use it for text on berry-ink (17.6:1). */
+  --berry-ink: #1f0b16; /* The evening-stage ground (about a fifth of a layout) and the color of every headline. Headlines in it read on champagne (17.6:1) and white (18.8:1). On rose it is for headline words only (4.3:1), as in "I've got" on the booking post. */
+  --rose-50: #fdf0f4; /* Softest rose tint: highlight panels such as the caption formula box, with text-body on it (15.3:1). */
+  --rose-100: #f9d9e3; /* Light rose tint for chips and soft fills, with ink text on it. */
+  --rose-200: #f3b3c7; /* Rose tint for illustration and fills. Text in it works on berry-ink (10.8:1). */
+  --rose-300: #ec86a6; /* Mid rose tint for fills and charts. Not for text on light grounds. */
+  --rose-400: #e55a86; /* Bright rose for fills and hover tints. Not for text on light grounds. */
+  --rose-500: var(--rosie-rose); /* Same as rosie-rose: the 500 step of the rose scale. */
+  --rose-600: #b82855; /* Small rose text: the caps labels such as "01 · ABOUT" on champagne (5.7:1) and white (6.0:1), and links. White text on it reads at any size (6.0:1). */
+  --rose-700: #8e1e42; /* The raised edge under the rose sticker on champagne or white (see shadow sticker-edge). Also rose text on champagne at any size (8.2:1). */
+  --rose-800: #621530; /* The raised edge under the white sticker on rose (see shadow sticker-edge-on-rose). */
+  --rose-900: #3a0c1d; /* The raised edge under the rose sticker on berry-ink or photos (see shadow sticker-edge-on-dark). */
+  --gold: #c99a2e; /* VIP and premium moments only, about 5% of a layout at most. Fill only; berry-ink text on it (7.3:1), never white (2.6:1). */
+  --spotlight: #ff7a59; /* A rare energy accent. Fill only, with berry-ink text on it (7.3:1). */
+  --champagne-200: #eadbc6; /* Lines and soft dividers: the 1px border of white cards on champagne and table rules. Also small icons and handles on berry-ink (13.8:1). */
+  --champagne-100: #f5ede1; /* Inset panels inside white cards, such as the logo example tiles in the guide. */
+  --champagne-300: #d9c2a3; /* The stronger rule under a table header. */
+  --white: #ffffff; /* Cards on champagne, the sticker's letters, and text on rose (4.4:1, large only) or rose-600 (6.0:1). */
+  --text-body: #2e1422; /* Body copy on champagne (15.9:1), white (16.9:1) and rose-50 (15.3:1). Headlines use berry-ink instead. */
+  --text-soft: #4a2a3a; /* Secondary copy inside cards, such as the personality descriptions, on white (12.5:1) and champagne (11.7:1). */
+  --text-muted: #7a5e6b; /* Footers, file names, table headers and other quiet labels on champagne (5.4:1) and white (5.8:1). */
+  --text-muted-on-ink: #b7a3ac; /* Quiet text on berry-ink, such as the closing contact line (7.9:1). */
+  --say: #2f8f5b; /* The SAY label on do/don't panels, always with the word. On white it is 4.0:1, which misses 4.5:1 at the guide's 11px size: keep it bold and caps. */
+  --avoid: #c4302b; /* The AVOID label and the ✕ marks on don't examples, always with the word or the ✕ (5.5:1 on white). */
+  --sticker-edge: 0 4px 0 #8e1e42; /* The raised rose-700 edge under a rose pill on champagne or white. Scale the offset to about a tenth of the pill's height; never blur it. */
+  --sticker-edge-on-rose: 0 4px 0 #621530; /* The rose-800 edge under a white pill on a rose ground. */
+  --sticker-edge-on-dark: 0 4px 0 #3a0c1d; /* The rose-900 edge under a rose pill on berry-ink or a photo. */
+}
+:root {
+  --space-1: 4px; /* Gap between an icon and its label. */
+  --space-2: 8px; /* Gap between a label and the headline under it. */
+  --space-3: 12px; /* Gap between cards in a grid. */
+  --space-4: 16px; /* Padding inside small cards and label pills. */
+  --space-6: 24px; /* Padding inside large cards and posts at small sizes. */
+  --space-8: 32px; /* Gap between sections inside a page. */
+  --space-12: 48px; /* Outer margin of a 1080px post. */
+  --space-16: 64px; /* Page margins and the space between major sections. */
+  --sticker-tilt: -4deg; /* The sticker logo and label pills lean 4°, rising to the right, like a sticker on a name tag. */
+  --hash-opacity: 0.75; /* The "#" in the sticker sits at 75% opacity. Only inside the logo itself; never make the whole sticker see-through. */
+}

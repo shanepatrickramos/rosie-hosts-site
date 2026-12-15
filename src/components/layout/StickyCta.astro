@@ -1,0 +1,68 @@
+---
+/**
+ * Mobile sticky bottom bar. One rose primary per screen, so it shows only while no other rose
+ * "Check my date" is on screen:
+ * - If the first section (the hero) has a rose CTA, the bar hides while that CTA is in view and shows
+ *   whenever it isn't, so a hero CTA below the fold on a phone still gets a CTA on the first screen.
+ *   Without a hero CTA, the bar waits until the first section has scrolled away.
+ * - It steps aside while any in-page rose primary (a plain .btn, no variant), the sign-off band or
+ *   the footer ([data-sticky-end]) is on screen. Not rendered on /book.
+ */
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import { site } from '@/lib/site';
+---
+<div id="sticky-cta" class="sticky-cta fixed inset-x-0 bottom-0 z-40 md:hidden" data-ground="champagne" inert>
+  <div class="flex items-center gap-3 px-4 py-3">
+    <a href="/book/" class="btn grow" data-track="cta_check_date" data-track-location="sticky">Check my date</a>
+    <a href={site.messenger} class="btn btn-outline size-12 flex-none px-0" aria-label="Message me on Messenger (opens in a new tab)" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="sticky">
+      <MessageCircle size={22} aria-hidden="true" />
+    </a>
+  </div>
+</div>
+
+<script>
+  const bar = document.getElementById('sticky-cta');
+  const main = document.getElementById('main');
+  const first = main?.firstElementChild ?? null;
+  if (bar && main && first && 'IntersectionObserver' in window) {
+    // Rose primaries: plain .btn (no variant class), not on a rose ground (those are white buttons anyway).
+    const roseCtas = Array.from(
+      main.querySelectorAll<HTMLElement>('.btn:not(.btn-outline, .btn-white, .btn-gold, .btn-ink)'),
+    ).filter((el) => !el.closest('[data-ground="rose"]') && !el.classList.contains('sr-only-focusable'));
+    // A hero CTA stands in for the hero: while it's off screen (below the fold or scrolled past), the bar may show.
+    const heroHasCta = roseCtas.some((el) => first.contains(el));
+    const visible = new Set<Element>();
+    let heroGone = false;
+    const apply = () => {
+      const show = (heroHasCta || heroGone) && visible.size === 0;
+      bar.toggleAttribute('data-show', show);
+      bar.toggleAttribute('inert', !show);
+    };
+    if (!heroHasCta) {
+      new IntersectionObserver(([e]) => {
+        heroGone = !e!.isIntersecting && e!.boundingClientRect.top < 0;
+        apply();
+      }).observe(first);
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      apply();
+    });
+    new Set<Element>([...roseCtas, ...document.querySelectorAll('[data-sticky-end]')]).forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .sticky-cta {
+    border-top: 1px solid var(--champagne-200);
+    padding-bottom: env(safe-area-inset-bottom);
+    translate: 0 110%;
+    visibility: hidden;
+    transition: translate 320ms var(--ease-out-soft), visibility 0s 320ms;
+  }
+  .sticky-cta[data-show] {
+    translate: 0 0;
+    visibility: visible;
+    transition: translate 320ms var(--ease-out-soft), visibility 0s;
+  }
+</style>

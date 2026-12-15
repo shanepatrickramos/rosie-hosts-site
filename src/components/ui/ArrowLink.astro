@@ -1,0 +1,7 @@
+---
+/** Secondary text link with a travelling arrow: "Watch me host →". */
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+interface Props { href: string; class?: string; track?: string }
+const { href, class: cls, track } = Astro.props;
+---
+<a href={href} class:list={['link-arrow', cls]} data-track={track}><span><slot /></span><ArrowRight size={18} aria-hidden="true" /></a>

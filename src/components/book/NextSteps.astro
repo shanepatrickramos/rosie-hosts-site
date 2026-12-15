@@ -1,0 +1,57 @@
+---
+/**
+ * "What happens next" for the booking page: Rosie's face, three steps, the Messenger fallback
+ * and the privacy line. Rendered as a sticky aside on desktop and inside a <details> on phones.
+ */
+import { Picture } from 'astro:assets';
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import { site } from '@/lib/site';
+import rosie from '@/assets/photos/rosie-smiling.jpg';
+
+interface Props { headingLevel?: 'h2' | 'h3'; showTitle?: boolean; location: string }
+const { headingLevel: H = 'h2', showTitle = true, location } = Astro.props;
+const steps = [
+  { title: 'I reply within 24 hours', text: "Usually sooner. I'll tell you straight if the mic is free on your date." },
+  { title: 'Quick call', text: 'A short chat about your crowd, your program and your must-haves. No pressure, promise.' },
+  { title: 'A deposit locks your date', text: 'Your date is officially yours once the {{TODO: deposit amount or %}} deposit is in.' },
+];
+---
+<div class="flex flex-col gap-6">
+  <div class="flex items-center gap-4">
+    <Picture
+      src={rosie}
+      alt="Rosie smiling, ready to read your message"
+      formats={['avif', 'webp']}
+      widths={[64, 128]}
+      sizes="64px"
+      loading="lazy"
+      class="size-16 flex-none rounded-pill object-cover"
+      style="object-position:center 25%"
+    />
+    <p class="text-base text-soft"><span class="font-semibold text-berry-ink">Hi, it's Rosie.</span> I read every inquiry myself.</p>
+  </div>
+
+  {showTitle && <H class="text-card-title">What happens <em class="accent text-rose-600">next.</em></H>}
+  <ol class="flex flex-col gap-4">
+    {steps.map((s, i) => (
+      <li class="flex gap-3">
+        <span class="grid h-8 w-12 flex-none place-items-center rounded-pill bg-rose-600 font-display text-base font-bold text-white tilt" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <div class="flex flex-col gap-1">
+          <p class="font-display text-card-title text-berry-ink"><span class="sr-only">Step {i + 1}: </span>{s.title}</p>
+          <p class="text-small text-soft">{s.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <div class="flex flex-col gap-2 border-t border-champagne-200 pt-4">
+    <p class="text-small text-soft">Prefer to chat?</p>
+    <a href={site.messenger} class="link-arrow self-start" target="_blank" rel="noopener" data-track="messenger_click" data-track-location={location}>
+      <MessageCircle size={20} aria-hidden="true" />Message me on Messenger
+    </a>
+  </div>
+
+  <p class="text-small text-muted">
+    Your details stay with me and are only used to reply about your event. Read my <a href="/privacy/" class="link">privacy policy</a>.
+  </p>
+</div>

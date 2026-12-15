@@ -1,0 +1,20 @@
+---
+/** Visible breadcrumb trail. Pair with BaseLayout's `breadcrumbs` prop for the schema. */
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import type { Crumb } from '@/lib/seo';
+interface Props { crumbs: Crumb[] }
+const { crumbs } = Astro.props;
+const all = [{ name: 'Home', path: '/' }, ...crumbs];
+---
+<nav aria-label="Breadcrumb">
+  <ol class="flex flex-wrap items-center gap-1 text-small text-(--g-muted)">
+    {all.map((c, i) => (
+      <li class="flex items-center gap-1">
+        {i > 0 && <ChevronRight size={14} aria-hidden="true" />}
+        {i < all.length - 1
+          ? <a href={c.path} class="inline-flex min-h-tap items-center underline decoration-transparent underline-offset-4 hover:text-(--g-link) hover:decoration-current">{c.name}</a>
+          : <span aria-current="page" class="inline-flex min-h-tap items-center font-medium text-(--g-text)">{c.name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

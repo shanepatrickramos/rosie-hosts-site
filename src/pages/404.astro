@@ -1,0 +1,53 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+---
+<BaseLayout
+  title="Page not found · Rosie Hosts"
+  description="This page went off-script. Head back to Rosie Hosts to check your date, see events or watch Rosie host."
+  noindex
+  signOffCta={false}
+>
+  <section data-ground="champagne" class="section-y" aria-labelledby="nf-title">
+    <div class="wrap flex flex-col items-center gap-6 py-8 text-center md:py-12">
+      <p class="nf-sticker tilt rounded-pill bg-rosie-rose px-6 py-3 font-display font-bold text-white" aria-hidden="true">404</p>
+      <p class="label">Error 404 · Page not found</p>
+      <h1 id="nf-title" class="text-big-headline">Oops, wrong <em class="accent">cue.</em></h1>
+      <div class="flex max-w-prose flex-col gap-3 text-lead text-body">
+        <p>Looks like this part of the program ran off-script. Don't worry, it happens to the best of us. I've saved worse moments with a mic and a smile.</p>
+        <p>Let me walk you back to where the party is.</p>
+      </div>
+      <div class="flex flex-col items-center gap-x-6 gap-y-3 pt-2 sm:flex-row">
+        <StickerButton href="/book/" size="lg" track="cta_check_date" data-track-location="404">Check my date</StickerButton>
+        <StickerButton href="/" variant="outline">Back to home</StickerButton>
+      </div>
+      <nav aria-label="Popular pages" class="pt-4">
+        <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+          <li><ArrowLink href="/events/">Events I host</ArrowLink></li>
+          <li><ArrowLink href="/gallery/">Gallery</ArrowLink></li>
+          <li><ArrowLink href="/gallery/#reels">Watch me host</ArrowLink></li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf-sticker {
+    font-size: clamp(3rem, 2rem + 4vw, 5rem);
+    line-height: 1;
+    box-shadow: var(--sticker-edge);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nf-sticker {
+      animation: nf-wobble 2.4s var(--ease-pop) 0.4s 1 both;
+    }
+  }
+  @keyframes nf-wobble {
+    0% { rotate: 6deg; scale: 0.8; opacity: 0; }
+    40% { rotate: -8deg; scale: 1.05; opacity: 1; }
+    70% { rotate: -2deg; scale: 1; }
+    100% { rotate: var(--sticker-tilt); scale: 1; }
+  }
+</style>

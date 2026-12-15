@@ -1,0 +1,166 @@
+/* Rosie Hosts — generated from tokens.json */
+:root, [data-theme="light"] {
+  --rosie-rose: #d93a6c; /* Rosie Rose (RGB 217 58 108), the hero color. Use it for the sticker logo pill, the profile mark, accent words, personality words and the one call-to-action per layout. On champagne it is for text 24px+ or bold 19px+ only (4.1:1). White text on it (4.4:1) follows the same rule. The guide's small white labels on rose miss 4.5:1, so keep them bold and caps. */
+  --champagne: #fbf7f1; /* The daytime ground: about half of every layout. Use it for text on berry-ink (17.6:1). */
+  --berry-ink: #1f0b16; /* The evening-stage ground (about a fifth of a layout) and the color of every headline. Headlines in it read on champagne (17.6:1) and white (18.8:1). On rose it is for headline words only (4.3:1), as in "I've got" on the booking post. */
+  --rose-50: #fdf0f4; /* Softest rose tint: highlight panels such as the caption formula box, with text-body on it (15.3:1). */
+  --rose-100: #f9d9e3; /* Light rose tint for chips and soft fills, with ink text on it. */
+  --rose-200: #f3b3c7; /* Rose tint for illustration and fills. Text in it works on berry-ink (10.8:1). */
+  --rose-300: #ec86a6; /* Mid rose tint for fills and charts. Not for text on light grounds. */
+  --rose-400: #e55a86; /* Bright rose for fills and hover tints. Not for text on light grounds. */
+  --rose-500: var(--rosie-rose); /* Same as rosie-rose: the 500 step of the rose scale. */
+  --rose-600: #b82855; /* Small rose text: the caps labels such as "01 · ABOUT" on champagne (5.7:1) and white (6.0:1), and links. White text on it reads at any size (6.0:1). */
+  --rose-700: #8e1e42; /* The raised edge under the rose sticker on champagne or white (see shadow sticker-edge). Also rose text on champagne at any size (8.2:1). */
+  --rose-800: #621530; /* The raised edge under the white sticker on rose (see shadow sticker-edge-on-rose). */
+  --rose-900: #3a0c1d; /* The raised edge under the rose sticker on berry-ink or photos (see shadow sticker-edge-on-dark). */
+  --gold: #c99a2e; /* VIP and premium moments only, about 5% of a layout at most. Fill only; berry-ink text on it (7.3:1), never white (2.6:1). */
+  --spotlight: #ff7a59; /* A rare energy accent. Fill only, with berry-ink text on it (7.3:1). */
+  --champagne-200: #eadbc6; /* Lines and soft dividers: the 1px border of white cards on champagne and table rules. Also small icons and handles on berry-ink (13.8:1). */
+  --champagne-100: #f5ede1; /* Inset panels inside white cards, such as the logo example tiles in the guide. */
+  --champagne-300: #d9c2a3; /* The stronger rule under a table header. */
+  --white: #ffffff; /* Cards on champagne, the sticker's letters, and text on rose (4.4:1, large only) or rose-600 (6.0:1). */
+  --text-body: #2e1422; /* Body copy on champagne (15.9:1), white (16.9:1) and rose-50 (15.3:1). Headlines use berry-ink instead. */
+  --text-soft: #4a2a3a; /* Secondary copy inside cards, such as the personality descriptions, on white (12.5:1) and champagne (11.7:1). */
+  --text-muted: #7a5e6b; /* Footers, file names, table headers and other quiet labels on champagne (5.4:1) and white (5.8:1). */
+  --text-muted-on-ink: #b7a3ac; /* Quiet text on berry-ink, such as the closing contact line (7.9:1). */
+  --say: #2f8f5b; /* The SAY label on do/don't panels, always with the word. On white it is 4.0:1, which misses 4.5:1 at the guide's 11px size: keep it bold and caps. */
+  --avoid: #c4302b; /* The AVOID label and the ✕ marks on don't examples, always with the word or the ✕ (5.5:1 on white). */
+  --sticker-edge: 0 4px 0 #8e1e42; /* The raised rose-700 edge under a rose pill on champagne or white. Scale the offset to about a tenth of the pill's height; never blur it. */
+  --sticker-edge-on-rose: 0 4px 0 #621530; /* The rose-800 edge under a white pill on a rose ground. */
+  --sticker-edge-on-dark: 0 4px 0 #3a0c1d; /* The rose-900 edge under a rose pill on berry-ink or a photo. */
+}
+:root {
+  --space-1: 4px; /* Gap between an icon and its label. */
+  --space-2: 8px; /* Gap between a label and the headline under it. */
+  --space-3: 12px; /* Gap between cards in a grid. */
+  --space-4: 16px; /* Padding inside small cards and label pills. */
+  --space-6: 24px; /* Padding inside large cards and posts at small sizes. */
+  --space-8: 32px; /* Gap between sections inside a page. */
+  --space-12: 48px; /* Outer margin of a 1080px post. */
+  --space-16: 64px; /* Page margins and the space between major sections. */
+  --radius-sm: 6px; /* Swatches and small bars inside cards. */
+  --radius-md: 12px; /* Small cards, such as the personality and do/don't cards. */
+  --radius-lg: 16px; /* Large panels, photos, posts and the logo example tiles. */
+  --radius-pill: 999px; /* The sticker, label pills and buttons. */
+  --sticker-tilt: -4deg; /* The sticker logo and label pills lean 4°, rising to the right, like a sticker on a name tag. */
+  --hash-opacity: 0.75; /* The "#" in the sticker sits at 75% opacity. Only inside the logo itself; never make the whole sticker see-through. */
+  --font-display: Fredoka, "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --text-big-headline: 700 64px/1 var(--font-display); /* Fredoka Bold in berry-ink (or white on rose and photos). Web and print 44–88px; social posts at 1080px 130–170px. */
+  --text-headline: 700 46px/1.1 var(--font-display); /* Fredoka Bold page and section titles, ending on one accent word. */
+  --text-subhead: 600 24px/1.25 var(--font-display); /* Fredoka SemiBold. Web and print 22–28px; social 48–60px. */
+  --text-card-title: 600 19px/1.3 var(--font-display); /* Fredoka SemiBold titles on cards and small sections. */
+  --text-accent: italic 400 46px/1.1 var(--font-serif); /* Instrument Serif Italic in rosie-rose, at the size of the headline it finishes. One or two words per headline, usually the last. Never for paragraphs. */
+  --text-lead: 400 17px/1.6 var(--font-sans); /* The opening paragraph under a headline, in text-body. */
+  --text-body-medium: 500 14px/1.6 var(--font-sans); /* Bricolage Grotesque Medium for emphasis and small headings inside body copy. */
+  --text-small: 400 13px/1.5 var(--font-sans); /* Card descriptions in text-soft. */
+  --text-label: 700 11px/1.3 var(--font-sans); /* Bricolage Bold, uppercase, wide spacing, in rose-600 on light grounds or white on rose. Web and print 11–12px; social 26–30px. */
+  --text-caption: 400 11px/1.4 var(--font-sans); /* Footers and fine print in text-muted. */
+}
+.big-headline {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.headline {
+  font-family: var(--font-display);
+  font-size: 46px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.subhead {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.accent {
+  font-family: var(--font-serif);
+  font-size: 46px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-style: italic;
+}
+.lead {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-medium {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Fredoka";
+  src: url("fonts/Fredoka-Variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("fonts/BricolageGrotesque-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("fonts/InstrumentSerif-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("fonts/InstrumentSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

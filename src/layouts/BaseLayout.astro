@@ -1,0 +1,121 @@
+---
+import '@/styles/global.css';
+import SignOff from '@/components/layout/SignOff.astro';
+import Lightbox from '@/components/ui/Lightbox.astro';
+import Header from '@/components/layout/Header.astro';
+import MobileMenu from '@/components/layout/MobileMenu.astro';
+import StickyCta from '@/components/layout/StickyCta.astro';
+import Footer from '@/components/layout/Footer.astro';
+import tokens from '@/styles/tokens.json';
+import { site } from '@/lib/site';
+import { breadcrumbSchema, type Crumb } from '@/lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** hide the CTA in the sign-off band (e.g. on /book) */
+  signOffCta?: boolean;
+  /** header starts transparent over a full-bleed hero photo */
+  overlayHeader?: boolean;
+  /** booking page: no header pill, no sticky bar */
+  bookingPage?: boolean;
+  /**
+   * Open Graph image key: one of the generated cards in src/pages/og/[page].png.ts
+   * ('home', 'events', 'weddings', 'debuts', 'birthdays', 'corporate', 'packages', 'gallery',
+   * 'about', 'reviews', 'faq', 'book'). Defaults to 'home'.
+   */
+  og?: string;
+  /** JSON-LD objects for this page (see src/lib/seo.ts). */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Breadcrumb trail for BreadcrumbList schema. Home is added automatically. */
+  breadcrumbs?: Crumb[];
+}
+const { title, description, noindex = false, signOffCta = true, overlayHeader = false, bookingPage = false, og = 'home', jsonLd, breadcrumbs } = Astro.props;
+const themeColor = tokens.color.tokens.find((t) => t.name === 'champagne')?.value;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(`/og/${og}.png`, Astro.site);
+const schemas = [
+  ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []),
+  ...(breadcrumbs?.length ? [breadcrumbSchema(breadcrumbs, Astro.site!)] : []),
+];
+---
+<!doctype html>
+<html lang="en-PH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content={themeColor} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${site.name} by ${site.person}`} />
+    <meta property="og:locale" content="en_PH" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.hashtag}: ${title}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/Fredoka-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/BricolageGrotesque-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/InstrumentSerif-Italic.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main" class="btn btn-ink sr-only-focusable">Skip to content</a>
+    <Header overlay={overlayHeader} hideCta={bookingPage} />
+    <main id="main" tabindex="-1" class:list={['outline-none', !overlayHeader && 'pt-16 lg:pt-[72px]']}>
+      <slot />
+    </main>
+    <SignOff showCta={signOffCta && !bookingPage} />
+    <Footer />
+    <MobileMenu />
+    {!bookingPage && <StickyCta />}
+    <Lightbox />
+    <script>
+      import { track, type TrackEvent } from '@/lib/track';
+      import { UTM_KEYS } from '@/lib/inquiry';
+
+      // Keep the landing page's UTMs for the session so they reach the /book form.
+      try {
+        const params = new URLSearchParams(location.search);
+        const utm = Object.fromEntries(UTM_KEYS.flatMap((k) => (params.get(k) ? [[k, params.get(k)!.slice(0, 120)]] : [])));
+        if (Object.keys(utm).length) sessionStorage.setItem('rh-utm', JSON.stringify(utm));
+      } catch { /* storage blocked: fine */ }
+
+      // Reveal on scroll (CSS does the motion; reduced-motion users never get the hidden state).
+      const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.1 },
+        );
+        targets.forEach((t) => io.observe(t));
+      } else {
+        targets.forEach((t) => t.classList.add('is-in'));
+      }
+
+      // Declarative tracking: <a data-track="cta_check_date" data-track-location="hero">
+      document.addEventListener('click', (e) => {
+        const el = (e.target as HTMLElement).closest<HTMLElement>('[data-track]');
+        if (!el?.dataset.track) return;
+        track(el.dataset.track as TrackEvent, { location: el.dataset.trackLocation ?? null, path: location.pathname });
+      });
+    </script>
+  </body>
+</html>

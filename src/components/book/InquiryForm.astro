@@ -1,0 +1,1049 @@
+---
+/**
+ * The "Check my date" form. A real <form> that posts to /api/inquiry, so it works with JS off
+ * (all four fieldsets show, the browser validates the basics, the server answers with a redirect).
+ * With JS it becomes a four-step flow: progress, Back/Next, inline validation in Rosie's voice,
+ * sessionStorage restore, ?event= / ?package= prefill and a fetch submit.
+ * Ids the script relies on: control `f-{name}`, hint `hint-{name}`, error `err-{name}`.
+ */
+import { getCollection } from 'astro:content';
+import Heart from '@lucide/astro/icons/heart';
+import Crown from '@lucide/astro/icons/crown';
+import Cake from '@lucide/astro/icons/cake';
+import Briefcase from '@lucide/astro/icons/briefcase';
+import Sparkles from '@lucide/astro/icons/sparkles';
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import MessageCircleMore from '@lucide/astro/icons/message-circle-more';
+import PhoneCall from '@lucide/astro/icons/phone-call';
+import Mail from '@lucide/astro/icons/mail';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Check from '@lucide/astro/icons/check';
+import CircleAlert from '@lucide/astro/icons/circle-exclamation-point';
+import Field from './Field.astro';
+import { site } from '@/lib/site';
+import {
+  BUDGET_RANGES,
+  CONTACT_METHODS,
+  GUEST_RANGES,
+  HONEYPOT,
+  HOW_FOUND,
+  INQUIRY_EVENT_TYPES,
+  NOTES_MAX,
+  STEPS,
+  UTM_KEYS,
+  todayIn,
+} from '@/lib/inquiry';
+
+const eventIcons = { wedding: Heart, debut: Crown, birthday: Cake, corporate: Briefcase, other: Sparkles } as const;
+const contactIcons = { messenger: MessageCircle, viber: MessageCircleMore, call: PhoneCall, email: Mail } as const;
+
+const pkgData = Object.fromEntries((await getCollection('packages')).map((p) => [p.id, p.data]));
+const packageOptions = [
+  { value: 'essentials', label: pkgData.essentials?.name ?? 'Essentials', text: pkgData.essentials?.tagline ?? '' },
+  { value: 'signature', label: pkgData.signature?.name ?? 'Signature', text: pkgData.signature?.tagline ?? '' },
+  { value: 'vip', label: pkgData.vip?.name ?? 'VIP', text: pkgData.vip?.tagline ?? '' },
+  { value: 'not-sure', label: 'Not sure yet', text: "Totally fine. I'll help you pick on the call." },
+];
+// Build-time fallback for the date picker's minimum (Manila today); the script refreshes it at load.
+const minDate = todayIn('Asia/Manila');
+// HTML pattern for the no-JS fallback, as lenient as normalisePhMobile: 09…, +63…, 63…, +63 09…, 9…,
+// with spaces, dashes, dots or brackets. Browsers compile it with the `v` flag, so ( ) - stay escaped
+// inside the class. The script switches to the shared validator.
+const MOBILE_PATTERN = String.raw`\s*\(?(\+?63\s*0?|0)?[\s\-.\(\)]*9([\s\-.\(\)]*[0-9]){9}\s*`;
+---
+<form
+  id="inquiry"
+  method="post"
+  action="/api/inquiry"
+  class="inquiry card flex flex-col gap-8 p-4 sm:p-8"
+  data-inquiry
+  aria-labelledby="inquiry-title"
+>
+  <h2 id="inquiry-title" class="sr-only">Check my date form</h2>
+
+  <!-- Progress (JS only) -->
+  <div class="flex flex-col gap-2" data-progress hidden>
+    <div class="flex items-baseline justify-between gap-4">
+      <p class="font-display text-card-title text-berry-ink" data-progress-text>Step 1 of {STEPS.length}</p>
+      <p class="label" data-progress-name>{STEPS[0].short}</p>
+    </div>
+    <div class="progress-track" aria-hidden="true"><span class="progress-bar" data-progress-bar></span></div>
+  </div>
+
+  <!-- Error summary + network errors (announced) -->
+  <div data-status aria-live="assertive" aria-atomic="true"></div>
+  <!-- Quieter announcements (single-field errors on blur) -->
+  <p class="sr-only" data-announce aria-live="polite"></p>
+
+  <!-- ============ Step 1 · The what ============ -->
+  <fieldset class="step" data-step="0">
+    <legend class="step-legend">
+      <span class="label step-label" data-step-label>Step 1 · {STEPS[0].short}</span>
+      <h3 class="text-subhead" tabindex="-1" data-step-heading>{STEPS[0].title}</h3>
+    </legend>
+    <div class="step-body flex flex-col gap-8">
+      <fieldset class="group flex flex-col gap-2" role="radiogroup" id="f-eventType" aria-required="true" aria-labelledby="lg-eventType" aria-describedby="hint-eventType" data-group="eventType">
+        <legend id="lg-eventType" class="field-label">What are you celebrating?</legend>
+        <p id="hint-eventType" class="field-hint">Pick one. I host all of these.</p>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {INQUIRY_EVENT_TYPES.map((t, i) => {
+            const Icon = eventIcons[t.value];
+            return (
+              <label class:list={['choice-card', t.value === 'other' && 'col-span-2 sm:col-span-1']}>
+                <input type="radio" name="eventType" value={t.value} class="choice-input" required={i === 0} />
+                <span class="choice-icon" aria-hidden="true"><Icon size={24} /></span>
+                <span class="font-display text-card-title text-berry-ink">{t.label}</span>
+                <span class="choice-check" aria-hidden="true"><Check size={16} /></span>
+              </label>
+            );
+          })}
+        </div>
+        <p id="err-eventType" class="field-error" data-error="eventType" hidden>
+          <CircleAlert size={18} aria-hidden="true" class="flex-none" /><span data-error-text></span>
+        </p>
+      </fieldset>
+
+      <Field name="eventOther" label="What's the occasion?" optional when="eventType:other" hint="An anniversary, a baptism, a reunion... tell me!">
+        <input id="f-eventOther" name="eventOther" type="text" maxlength="80" autocomplete="off" aria-describedby="hint-eventOther" class="input" />
+      </Field>
+
+      <div class="flex flex-col gap-4">
+        <Field name="eventDate" label="Event date" hint="I'll check my calendar for this exact day.">
+          <input id="f-eventDate" name="eventDate" type="date" min={minDate} aria-required="true" aria-describedby="hint-eventDate" class="input sm:max-w-[20rem]" />
+        </Field>
+
+        <label class="switch" for="f-dateFlexible">
+          <input id="f-dateFlexible" name="dateFlexible" type="checkbox" value="yes" role="switch" class="switch-input" />
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          <span class="text-base font-semibold text-berry-ink">My date is flexible</span>
+        </label>
+
+        <Field name="roughMonth" label="Roughly when?" when="dateFlexible:yes" hint="A month or a season is enough, like “February 2027” or “sometime after Holy Week”.">
+          <input id="f-roughMonth" name="roughMonth" type="text" maxlength="60" autocomplete="off" aria-describedby="hint-roughMonth" class="input" />
+        </Field>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- ============ Step 2 · The where ============ -->
+  <fieldset class="step" data-step="1">
+    <legend class="step-legend">
+      <span class="label step-label" data-step-label>Step 2 · {STEPS[1].short}</span>
+      <h3 class="text-subhead" tabindex="-1" data-step-heading>{STEPS[1].title}</h3>
+    </legend>
+    <div class="step-body flex flex-col gap-6">
+      <Field name="venue" label="Venue or city" optional hint="The venue name is great. The city is enough for now.">
+        <input id="f-venue" name="venue" type="text" list="areas" maxlength="120" autocomplete="off" aria-describedby="hint-venue" class="input" />
+        <datalist id="areas">
+          {site.areas.map((a) => <option value={a} />)}
+        </datalist>
+      </Field>
+      <div class="grid gap-6 sm:grid-cols-2">
+        <Field name="guests" label="How many guests?" optional>
+          <select id="f-guests" name="guests" class="input select">
+            <option value="">Pick a range</option>
+            {GUEST_RANGES.map((g) => <option value={g.value}>{g.label}</option>)}
+          </select>
+        </Field>
+        <Field name="startTime" label="Program start time" optional>
+          <input id="f-startTime" name="startTime" type="time" class="input" />
+        </Field>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- ============ Step 3 · You ============ -->
+  <fieldset class="step" data-step="2">
+    <legend class="step-legend">
+      <span class="label step-label" data-step-label>Step 3 · {STEPS[2].short}</span>
+      <h3 class="text-subhead" tabindex="-1" data-step-heading>{STEPS[2].title}</h3>
+    </legend>
+    <div class="step-body flex flex-col gap-6">
+      <Field name="name" label="Your name">
+        <input id="f-name" name="name" type="text" maxlength="100" autocomplete="name" autocapitalize="words" required class="input" />
+      </Field>
+      <div class="grid gap-6 sm:grid-cols-2">
+        <Field name="mobile" label="Mobile number" hint="PH mobile, like 09XX XXX XXXX. +63 works too.">
+          <input
+            id="f-mobile"
+            name="mobile"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="09XX XXX XXXX"
+            pattern={MOBILE_PATTERN}
+            maxlength="20"
+            required
+            aria-describedby="hint-mobile"
+            class="input"
+          />
+        </Field>
+        <Field name="email" label="Email">
+          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" required class="input" />
+        </Field>
+      </div>
+      <fieldset class="group flex flex-col gap-2" role="radiogroup" id="f-preferredContact" aria-required="true" aria-labelledby="lg-preferredContact" aria-describedby="hint-preferredContact" data-group="preferredContact">
+        <legend id="lg-preferredContact" class="field-label">Where should I reply?</legend>
+        <p id="hint-preferredContact" class="field-hint">I'll message or call you there, whatever's easiest for you.</p>
+        <div class="flex flex-wrap gap-2">
+          {CONTACT_METHODS.map((c, i) => {
+            const Icon = contactIcons[c.value];
+            return (
+              <label class="choice-pill">
+                <input type="radio" name="preferredContact" value={c.value} class="choice-input" required={i === 0} />
+                <Icon size={18} aria-hidden="true" />
+                <span>{c.label}</span>
+              </label>
+            );
+          })}
+        </div>
+        <p id="err-preferredContact" class="field-error" data-error="preferredContact" hidden>
+          <CircleAlert size={18} aria-hidden="true" class="flex-none" /><span data-error-text></span>
+        </p>
+      </fieldset>
+    </div>
+  </fieldset>
+
+  <!-- ============ Step 4 · The extras ============ -->
+  <fieldset class="step" data-step="3">
+    <legend class="step-legend">
+      <span class="label step-label" data-step-label>Step 4 · {STEPS[3].short}</span>
+      <h3 class="text-subhead" tabindex="-1" data-step-heading>{STEPS[3].title}</h3>
+    </legend>
+    <div class="step-body flex flex-col gap-6">
+      <fieldset class="group flex flex-col gap-2" role="radiogroup" id="f-package" aria-labelledby="lg-package" data-group="package">
+        <legend id="lg-package" class="field-label">Which package are you eyeing? <span class="field-optional">Optional</span></legend>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {packageOptions.map((p) => (
+            <label class:list={['choice-card choice-card-row', p.value === 'vip' && 'is-vip']}>
+              <input type="radio" name="package" value={p.value} class="choice-input" />
+              <span class="flex flex-col gap-1">
+                <span class="flex items-center gap-2 font-display text-card-title text-berry-ink">
+                  {p.label}
+                  {p.value === 'vip' && <span class="pill pill-gold" aria-hidden="true">All in</span>}
+                </span>
+                <span class="text-small text-soft">{p.text}</span>
+              </span>
+              <span class="choice-check" aria-hidden="true"><Check size={16} /></span>
+            </label>
+          ))}
+        </div>
+        <p class="text-small text-muted">
+          Not sure what's inside each one? <a href="/packages/" class="link" target="_blank" rel="noopener">See packages<span class="sr-only"> (opens in a new tab)</span></a>
+        </p>
+        <p id="err-package" class="field-error" data-error="package" hidden>
+          <CircleAlert size={18} aria-hidden="true" class="flex-none" /><span data-error-text></span>
+        </p>
+      </fieldset>
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <Field name="budget" label="Budget for your host" optional>
+          <select id="f-budget" name="budget" class="input select">
+            <option value="">Pick a range</option>
+            {BUDGET_RANGES.map((b) => <option value={b.value}>{b.label}</option>)}
+          </select>
+        </Field>
+        <Field name="howFound" label="How did you find me?" optional>
+          <select id="f-howFound" name="howFound" class="input select">
+            <option value="">Pick one</option>
+            {HOW_FOUND.map((h) => <option value={h.value}>{h.label}</option>)}
+          </select>
+        </Field>
+      </div>
+
+      <Field name="notes" label="Anything I should know?" optional hint="Your theme, your crowd, a surprise you're planning, the tito who always grabs the mic. Spill.">
+        <textarea id="f-notes" name="notes" rows="5" maxlength={NOTES_MAX} aria-describedby="hint-notes count-notes" class="input textarea"></textarea>
+        <p id="count-notes" class="text-small text-muted" data-count hidden><span data-count-n>0</span> of {NOTES_MAX.toLocaleString('en-PH')} characters</p>
+      </Field>
+    </div>
+  </fieldset>
+
+  <!-- Honeypot: hidden from people and screen readers; bots fill it, the server drops them (and logs it).
+       Neutral name and label on purpose, so browser and password-manager autofill leave it alone. -->
+  <div class="hp" aria-hidden="true">
+    <label for="f-hp">Leave this empty</label>
+    <input id="f-hp" name={HONEYPOT} type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
+  </div>
+  <input type="hidden" name="page" value="/book" data-page />
+  {UTM_KEYS.map((k) => <input type="hidden" name={k} value="" data-utm={k} />)}
+
+  <!-- Actions: one rose button at a time (Next, then Check my date). Back stays outline. -->
+  <div class="flex flex-col gap-4 border-t border-champagne-200 pt-6">
+    <div class="actions flex flex-wrap items-center gap-3">
+      <button type="button" class="btn btn-outline" data-back hidden>
+        <ArrowLeft size={20} aria-hidden="true" />Back
+      </button>
+      <button type="button" class="btn grow sm:grow-0" data-next hidden>
+        Next<ArrowRight size={20} aria-hidden="true" />
+      </button>
+      <button type="submit" class="btn grow sm:grow-0" data-submit>
+        <span class="spinner" aria-hidden="true" hidden data-spinner></span>
+        <span data-submit-label>Check my date</span>
+      </button>
+    </div>
+    <p class="text-small text-muted" data-finep>
+      No spam, no pressure. I only use your details to reply about your event. <a href="/privacy/" class="link">Privacy policy</a>
+    </p>
+  </div>
+</form>
+
+<template id="tpl-network-error">
+  <div class="notice notice-error" tabindex="-1">
+    <p class="font-display text-card-title text-berry-ink">Hala, that didn't go through.</p>
+    <p class="text-base text-soft">My inbox didn't get your message, probably a connection hiccup. Try again in a bit, or send me your date on Messenger and I'll check it there.</p>
+    <a href={site.messenger} class="link-arrow self-start" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="book-error">
+      <MessageCircle size={20} aria-hidden="true" />Message me on Messenger<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+  </div>
+</template>
+
+<script>
+  import { track } from '@/lib/track';
+  import {
+    FIELDS,
+    HONEYPOT,
+    STEPS,
+    STORAGE_KEY,
+    UTM_KEYS,
+    formatPhMobile,
+    inquiryMinDate,
+    normalisePhMobile,
+    todayIn,
+    validateField,
+    validateFields,
+    type Field,
+    type FieldErrors,
+    type InquiryValues,
+  } from '@/lib/inquiry';
+
+  const form = document.querySelector<HTMLFormElement>('form[data-inquiry]');
+  if (form) init(form);
+
+  function init(form: HTMLFormElement) {
+    const $ = <T extends Element = HTMLElement>(sel: string) => form.querySelector<T>(sel);
+    const $$ = <T extends Element = HTMLElement>(sel: string) => Array.from(form.querySelectorAll<T>(sel));
+
+    const steps = $$<HTMLFieldSetElement>('fieldset[data-step]');
+    const progress = $('[data-progress]')!;
+    const progressText = $('[data-progress-text]')!;
+    const progressName = $('[data-progress-name]')!;
+    const progressBar = $('[data-progress-bar]')!;
+    const status = $('[data-status]')!;
+    const announce = $('[data-announce]')!;
+    const backBtn = $<HTMLButtonElement>('[data-back]')!;
+    const nextBtn = $<HTMLButtonElement>('[data-next]')!;
+    const submitBtn = $<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = $('[data-submit-label]')!;
+    const spinner = $('[data-spinner]')!;
+    const dateInput = $<HTMLInputElement>('#f-eventDate')!;
+    const mobileInput = $<HTMLInputElement>('#f-mobile')!;
+    const notes = $<HTMLTextAreaElement>('#f-notes')!;
+    const count = $('[data-count]')!;
+    const countN = $('[data-count-n]')!;
+    const last = steps.length - 1;
+    let current = 0;
+    let submitting = false;
+    const touched = new Set<Field>();
+
+    // ---- Enhance: our own validation messages, steps, today's date ----
+    form.noValidate = true;
+    // Same rule as /api/inquiry (Manila time, one day of grace), so the two never disagree at either edge.
+    // The picker itself starts at Manila today.
+    dateInput.min = todayIn('Asia/Manila');
+    const opts = { minDate: inquiryMinDate() };
+    progress.hidden = false;
+    count.hidden = false;
+    ($('[data-page]') as HTMLInputElement).value = location.pathname + location.search;
+
+    // UTMs: from this URL, else whatever the landing page stored (rh-utm).
+    const params = new URLSearchParams(location.search);
+    let storedUtm: Record<string, string> = {};
+    try { storedUtm = JSON.parse(sessionStorage.getItem('rh-utm') ?? '{}'); } catch { /* ignore */ }
+    for (const k of UTM_KEYS) {
+      const el = $<HTMLInputElement>(`[data-utm="${k}"]`);
+      if (el) el.value = (params.get(k) ?? storedUtm[k] ?? '').slice(0, 200);
+    }
+
+    // ---- Values ----
+    function values(): InquiryValues {
+      const fd = new FormData(form);
+      const v = {} as InquiryValues;
+      for (const f of FIELDS) {
+        const raw = fd.get(f);
+        v[f] = typeof raw === 'string' ? raw : '';
+      }
+      return v;
+    }
+    function setValue(name: string, value: string) {
+      const els = form.elements.namedItem(name);
+      if (!els) return;
+      if (els instanceof RadioNodeList) {
+        for (const el of Array.from(els) as HTMLInputElement[]) el.checked = el.value === value;
+      } else if (els instanceof HTMLInputElement && els.type === 'checkbox') {
+        els.checked = value === 'yes';
+      } else if (els instanceof HTMLInputElement || els instanceof HTMLSelectElement || els instanceof HTMLTextAreaElement) {
+        if (els instanceof HTMLSelectElement && ![...els.options].some((o) => o.value === value)) return;
+        els.value = value;
+      }
+    }
+
+    // ---- Persistence ----
+    function save() {
+      const v = values();
+      const { page: _page, ...rest } = v;
+      try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ v: rest, step: current })); } catch { /* private mode */ }
+    }
+    function restore(): number {
+      let step = 0;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
+        if (saved?.v) {
+          for (const [k, val] of Object.entries(saved.v)) if (typeof val === 'string' && k !== 'page') setValue(k, val);
+          step = Math.min(Math.max(Number(saved.step) || 0, 0), last);
+        }
+      } catch { /* ignore */ }
+      // ?event=debut / ?package=vip win: they're the visitor's latest click. If that changes a saved
+      // answer, reopen the step that holds it so the visitor sees the change instead of skipping past it.
+      const stepOf = (f: Field) => STEPS.findIndex((s) => s.fields.includes(f));
+      const prefill = (f: Field, value: string) => {
+        const before = values()[f];
+        setValue(f, value);
+        if (before && before !== value) step = Math.min(step, stepOf(f));
+      };
+      const ev = (params.get('event') ?? '').toLowerCase().replace(/s$/, '');
+      if (['wedding', 'debut', 'birthday', 'corporate', 'other'].includes(ev)) prefill('eventType', ev);
+      const pkg = (params.get('package') ?? '').toLowerCase();
+      if (['essentials', 'signature', 'vip'].includes(pkg)) prefill('package', pkg);
+      return step;
+    }
+
+    // ---- Conditional fields ----
+    function syncConditionals() {
+      const v = values();
+      for (const el of $$('[data-when]')) {
+        const [name, want] = (el.dataset.when ?? '').split(':');
+        const on = v[name as Field] === want;
+        el.hidden = !on;
+        if (!on) clearError(el.dataset.field as Field);
+      }
+      const flex = $<HTMLInputElement>('#f-dateFlexible')!;
+      dateInput.setAttribute('aria-required', String(!flex.checked));
+      const hint = $('#hint-eventDate')!;
+      hint.textContent = flex.checked
+        ? "Optional now. If you've got a date in mind, add it anyway."
+        : "I'll check my calendar for this exact day.";
+    }
+
+    // ---- Errors ----
+    const control = (f: Field) => form.querySelector<HTMLElement>(`#f-${f}`);
+    function describedBy(el: HTMLElement, id: string, add: boolean) {
+      const ids = new Set((el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean));
+      if (add) {
+        ids.delete(id);
+        el.setAttribute('aria-describedby', [id, ...ids].join(' '));
+      } else {
+        ids.delete(id);
+        if (ids.size) el.setAttribute('aria-describedby', [...ids].join(' '));
+        else el.removeAttribute('aria-describedby');
+      }
+    }
+    function showError(f: Field, msg: string) {
+      const el = control(f);
+      const err = form.querySelector<HTMLElement>(`#err-${f}`);
+      if (!el || !err) return;
+      err.querySelector('[data-error-text]')!.textContent = msg;
+      err.hidden = false;
+      el.setAttribute('aria-invalid', 'true');
+      describedBy(el, `err-${f}`, true);
+    }
+    function clearError(f: Field) {
+      const el = control(f);
+      const err = form.querySelector<HTMLElement>(`#err-${f}`);
+      if (!el || !err) return;
+      err.hidden = true;
+      el.removeAttribute('aria-invalid');
+      describedBy(el, `err-${f}`, false);
+    }
+    function checkField(f: Field, speak = false): boolean {
+      const msg = validateField(f, values(), opts);
+      if (msg) {
+        showError(f, msg);
+        if (speak) announce.textContent = msg;
+      } else clearError(f);
+      return !msg;
+    }
+    const visibleFields = (i: number) =>
+      STEPS[i].fields.filter((f) => {
+        const wrap = form.querySelector<HTMLElement>(`[data-field="${f}"]`);
+        return !wrap || !wrap.hidden;
+      });
+    function stepErrors(i: number): FieldErrors {
+      return validateFields(visibleFields(i), values(), opts);
+    }
+    function clearStatus() { status.replaceChildren(); }
+    function showSummary(errors: FieldErrors) {
+      const entries = Object.entries(errors) as [Field, string][];
+      const box = document.createElement('div');
+      box.className = 'notice notice-error';
+      const title = document.createElement('p');
+      title.className = 'font-display text-card-title text-berry-ink';
+      title.textContent = entries.length === 1 ? 'One quick fix first:' : `${entries.length} quick fixes first:`;
+      const list = document.createElement('ul');
+      list.className = 'flex flex-col gap-1 text-base';
+      for (const [f, msg] of entries) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `#f-${f}`;
+        a.className = 'link';
+        a.textContent = msg;
+        a.addEventListener('click', (e) => { e.preventDefault(); focusField(f); });
+        li.append(a);
+        list.append(li);
+      }
+      box.append(title, list);
+      status.replaceChildren(box);
+    }
+    function focusField(f: Field) {
+      const el = control(f);
+      if (!el) return;
+      const target = el.getAttribute('role') === 'radiogroup'
+        ? (el.querySelector<HTMLInputElement>('input:checked') ?? el.querySelector<HTMLInputElement>('input'))
+        : el;
+      target?.focus();
+    }
+    function applyErrors(errors: FieldErrors) {
+      for (const [f, msg] of Object.entries(errors) as [Field, string][]) { touched.add(f); showError(f, msg); }
+    }
+
+    // ---- Steps ----
+    function render(focus: boolean) {
+      steps.forEach((s, i) => { s.hidden = i !== current; });
+      progressText.textContent = `Step ${current + 1} of ${steps.length}`;
+      // The visible label is hidden with JS (the progress bar shows it), but stays in the legend for
+      // screen readers, so moving focus into the step announces "Step 2 of 4 · The where".
+      const stepLabel = steps[current].querySelector<HTMLElement>('[data-step-label]');
+      if (stepLabel) stepLabel.textContent = `Step ${current + 1} of ${steps.length} · ${STEPS[current].short}`;
+      progressName.textContent = STEPS[current].short;
+      progressBar.style.setProperty('--p', `${((current + 1) / steps.length) * 100}%`);
+      backBtn.hidden = current === 0;
+      nextBtn.hidden = current === last;
+      submitBtn.hidden = current !== last;
+      if (focus) {
+        const heading = steps[current].querySelector<HTMLElement>('[data-step-heading]');
+        heading?.focus({ preventScroll: true });
+        if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start' });
+      }
+    }
+    function goTo(i: number, focus = true) {
+      current = Math.min(Math.max(i, 0), last);
+      render(focus);
+      save();
+    }
+    function next() {
+      const errors = stepErrors(current);
+      if (Object.keys(errors).length) {
+        applyErrors(errors);
+        showSummary(errors);
+        focusField(Object.keys(errors)[0] as Field);
+        return;
+      }
+      clearStatus();
+      goTo(current + 1);
+      track('inquiry_step', { step: current + 1, eventType: values().eventType || null });
+    }
+
+    // ---- Wire up ----
+    const initial = restore();
+    syncConditionals();
+    // Restore to the saved step, but never past a step that still has gaps.
+    let start = 0;
+    while (start < initial && Object.keys(stepErrors(start)).length === 0) start++;
+    current = start;
+    render(false);
+    count.hidden = false;
+    countN.textContent = String(notes.value.length);
+
+    nextBtn.addEventListener('click', next);
+    backBtn.addEventListener('click', () => { clearStatus(); goTo(current - 1); });
+
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      const f = t.name as Field;
+      if (e.target === notes) countN.textContent = String(notes.value.length);
+      if (touched.has(f) && t.getAttribute('aria-invalid') === 'true') checkField(f);
+      save();
+    });
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      const f = t.name as Field;
+      syncConditionals();
+      if (t.type === 'radio' || t.type === 'checkbox' || t.tagName === 'SELECT') {
+        if (t.type === 'radio') { touched.add(f); checkField(f); }
+        if (f === 'dateFlexible') { clearError('eventDate'); clearError('roughMonth'); }
+      }
+      save();
+    });
+    form.addEventListener('focusout', (e) => {
+      const t = e.target as HTMLInputElement;
+      const f = t.name as Field;
+      if (!f || !(FIELDS as readonly string[]).includes(f) || t.type === 'radio' || t.type === 'checkbox') return;
+      if (!t.value && !touched.has(f)) return; // don't scold people for tabbing past
+      touched.add(f);
+      if (f === 'mobile') {
+        const n = normalisePhMobile(mobileInput.value);
+        if (n) mobileInput.value = mobileInput.value.trim().startsWith('+') ? `+63 ${formatPhMobile(n).slice(1)}` : formatPhMobile(n);
+      }
+      checkField(f, true);
+      save();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (submitting) return;
+      if (current < last) { next(); return; } // Enter on steps 1–3 means Next
+      // Validate every step; jump to the first one with a gap.
+      for (let i = 0; i <= last; i++) {
+        const errors = stepErrors(i);
+        if (Object.keys(errors).length) {
+          if (i !== current) goTo(i, false);
+          applyErrors(errors);
+          showSummary(errors);
+          focusField(Object.keys(errors)[0] as Field);
+          return;
+        }
+      }
+      setBusy(true);
+      clearStatus();
+      const v = values();
+      const body: Record<string, string> = { ...v };
+      const hp = form.elements.namedItem(HONEYPOT) as HTMLInputElement | null;
+      if (hp?.value) body[HONEYPOT] = hp.value;
+      for (const k of UTM_KEYS) body[k] = ($<HTMLInputElement>(`[data-utm="${k}"]`)?.value ?? '');
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          track('inquiry_submit', { eventType: v.eventType, package: v.package || null, hasDate: Boolean(v.eventDate) });
+          try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+          submitLabel.textContent = 'Sent!';
+          location.assign('/book/thank-you/');
+          return;
+        }
+        if (res.status === 400 && data.errors && Object.keys(data.errors).length) {
+          const errors = data.errors as FieldErrors;
+          const firstStep = STEPS.findIndex((s) => s.fields.some((f) => errors[f]));
+          if (firstStep >= 0 && firstStep !== current) goTo(firstStep, false);
+          applyErrors(errors);
+          showSummary(errors);
+          focusField(Object.keys(errors)[0] as Field);
+          setBusy(false);
+          return;
+        }
+        throw new Error(`HTTP ${res.status}`);
+      } catch {
+        setBusy(false);
+        const tpl = document.querySelector<HTMLTemplateElement>('#tpl-network-error');
+        if (tpl) {
+          const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+          status.replaceChildren(node);
+          node.focus({ preventScroll: true });
+          node.scrollIntoView({ block: 'center' });
+        }
+      }
+    });
+
+    // aria-disabled, not disabled: a disabled button drops keyboard focus to <body>.
+    // The `submitting` flag already blocks a second submit.
+    function setBusy(on: boolean) {
+      submitting = on;
+      if (on) submitBtn.setAttribute('aria-disabled', 'true');
+      else submitBtn.removeAttribute('aria-disabled');
+      form.setAttribute('aria-busy', String(on));
+      spinner.hidden = !on;
+      submitLabel.textContent = on ? 'Sending...' : 'Check my date';
+      announce.textContent = on ? 'Sending your inquiry...' : '';
+    }
+
+    // Leaving and coming back via the Back button (bfcache) shouldn't strand a busy button.
+    window.addEventListener('pageshow', () => { if (submitting) setBusy(false); });
+  }
+</script>
+
+<style>
+  /* ---- Fieldsets / steps ---- */
+  .inquiry fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .step-legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin-bottom: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .step-legend + * { clear: both; }
+  .group > legend { margin-bottom: var(--space-2); }
+  .step-legend h3:focus { outline: none; }
+  .step-legend h3:focus-visible { outline: 2px solid var(--rose-600); outline-offset: 4px; }
+  .step[hidden] { display: none; }
+  /* With JS the progress bar shows which step this is; the label stays in the legend for screen readers. */
+  :global(.js) .step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---- Progress ---- */
+  .progress-track {
+    height: 12px;
+    border-radius: var(--radius-pill);
+    background: var(--champagne-100);
+    border: 1px solid var(--champagne-200);
+    overflow: hidden;
+  }
+  .progress-bar {
+    display: block;
+    height: 100%;
+    width: var(--p, 25%);
+    border-radius: var(--radius-pill);
+    background: var(--rosie-rose);
+    transition: width 400ms var(--ease-pop);
+  }
+
+  /* ---- Labels, hints, errors ---- */
+  .inquiry :global(.field-label) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--berry-ink);
+  }
+  .inquiry :global(.field-optional) {
+    font-size: var(--text-label);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .inquiry :global(.field-hint) {
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .inquiry :global(.field-error) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--avoid);
+  }
+  .inquiry :global(.field-error[hidden]) { display: none; }
+  .inquiry :global(.field-error svg) { margin-top: 2px; }
+  .inquiry :global(.field[hidden]) { display: none; }
+
+  /* ---- Inputs ---- */
+  .input {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4);
+    /* text-muted, not champagne: the edge of a field needs 3:1 against the white card (WCAG 1.4.11) */
+    border: 1px solid var(--text-muted);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    color: var(--text-body);
+    font: inherit;
+    font-size: var(--text-base); /* 16px: no iOS zoom on focus */
+    line-height: 1.4;
+    transition: border-color 150ms, box-shadow 150ms;
+  }
+  .input::placeholder { color: var(--text-muted); opacity: 1; }
+  .input:hover { border-color: var(--rose-600); } /* keeps the 3:1 edge on hover */
+  .input:focus-visible {
+    outline: 2px solid var(--rose-600);
+    outline-offset: 1px;
+    border-color: var(--rose-600);
+    border-radius: var(--radius-md);
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--avoid);
+    box-shadow: inset 4px 0 0 var(--avoid);
+  }
+  .input[type="date"],
+  .input[type="time"] {
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 0;
+  }
+  .input[type="date"]::-webkit-date-and-time-value,
+  .input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+  .select {
+    appearance: none;
+    padding-right: var(--space-12);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--berry-ink) 50%),
+      linear-gradient(135deg, var(--berry-ink) 50%, transparent 50%);
+    background-position:
+      calc(100% - 22px) 50%,
+      calc(100% - 16px) 50%;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+  .textarea {
+    min-height: 128px;
+    resize: vertical;
+  }
+
+  /* ---- Radio cards / pills (native radios, visually hidden but focusable) ---- */
+  .choice-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    pointer-events: none;
+  }
+  .choice-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-height: 96px;
+    padding: var(--space-4);
+    border: 1px solid var(--champagne-300);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    cursor: pointer;
+    transition: translate 200ms var(--ease-pop), box-shadow 200ms var(--ease-out-soft), border-color 150ms, background-color 150ms;
+  }
+  .choice-card-row {
+    flex-direction: row;
+    align-items: flex-start;
+    min-height: 0;
+    padding-right: var(--space-12);
+  }
+  .choice-card:hover {
+    border-color: var(--rose-300);
+    translate: 0 -2px;
+    box-shadow: 0 4px 0 var(--rose-300);
+  }
+  .choice-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    background: var(--rose-50);
+    color: var(--rose-600);
+    transition: background-color 150ms, color 150ms, rotate 200ms var(--ease-pop);
+  }
+  .choice-check {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--champagne-300);
+    color: transparent;
+    background: var(--white);
+    transition: background-color 150ms, color 150ms, scale 220ms var(--ease-pop);
+  }
+  .choice-card:has(:checked) {
+    border-color: var(--rose-600);
+    background: var(--rose-50);
+    box-shadow: 0 4px 0 var(--rose-700);
+    translate: 0 -2px;
+  }
+  .choice-card:has(:checked) .choice-icon {
+    background: var(--rose-600);
+    color: var(--white);
+    rotate: var(--sticker-tilt);
+  }
+  .choice-card:has(:checked) .choice-check {
+    background: var(--rose-600);
+    border-color: var(--rose-600);
+    color: var(--white);
+    scale: 1.1;
+  }
+  /* VIP is the only gold on the page. */
+  .choice-card.is-vip:has(:checked) {
+    border-color: var(--gold);
+    background: var(--white);
+    box-shadow: 0 4px 0 var(--gold);
+  }
+  .choice-card.is-vip:has(:checked) .choice-check {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--berry-ink);
+  }
+  .choice-card:has(:focus-visible),
+  .choice-pill:has(:focus-visible) {
+    outline: 2px solid var(--rose-600);
+    outline-offset: 2px;
+  }
+
+  .choice-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--champagne-300);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--berry-ink);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 150ms, background-color 150ms, translate 200ms var(--ease-pop), box-shadow 200ms;
+  }
+  .choice-pill:hover { border-color: var(--rose-300); }
+  .choice-pill :global(svg) { color: var(--rose-600); }
+  .choice-pill:has(:checked) {
+    border-color: var(--rose-600);
+    background: var(--rose-600);
+    color: var(--white);
+    box-shadow: var(--sticker-edge);
+    translate: 0 -2px;
+  }
+  .choice-pill:has(:checked) :global(svg) { color: var(--white); }
+
+  [aria-invalid="true"] .choice-card:not(:has(:checked)),
+  [aria-invalid="true"] .choice-pill:not(:has(:checked)) {
+    border-color: var(--avoid);
+  }
+
+  /* ---- Switch ---- */
+  .switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    align-self: flex-start;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .switch-input {
+    position: absolute;
+    opacity: 0;
+    width: 52px;
+    height: 32px;
+    margin: 0;
+    cursor: pointer;
+  }
+  .switch-track {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    background: var(--champagne-200);
+    /* text-muted edges so the off state reads at 3:1 on white (WCAG 1.4.11) */
+    border: 1px solid var(--text-muted);
+    transition: background-color 180ms;
+  }
+  .switch-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    border: 1px solid var(--text-muted);
+    box-shadow: 0 2px 0 var(--champagne-300);
+    transition: translate 220ms var(--ease-pop);
+  }
+  .switch-input:checked + .switch-track {
+    background: var(--rose-600);
+    border-color: var(--rose-600);
+  }
+  .switch-input:checked + .switch-track .switch-thumb {
+    translate: 20px 0;
+    border-color: var(--white);
+    box-shadow: 0 2px 0 var(--rose-800);
+  }
+  .switch-input:focus-visible + .switch-track {
+    outline: 2px solid var(--rose-600);
+    outline-offset: 2px;
+  }
+
+  /* ---- Notices ---- */
+  .inquiry :global(.notice) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--rose-50);
+    border: 1px solid var(--rose-200);
+    box-shadow: inset 4px 0 0 var(--avoid);
+    padding-left: var(--space-6);
+  }
+  .inquiry :global(.notice:focus) { outline: none; }
+  .inquiry :global(.notice:focus-visible) { outline: 2px solid var(--rose-600); outline-offset: 2px; }
+  /* Empty: kept rendered (a display:none live region isn't registered, so the first summary can go
+     unannounced) but out of the flow, so it adds no gap. */
+  [data-status]:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* ---- Actions ---- */
+  .actions .btn[hidden] { display: none; }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-pill);
+    border: 3px solid color-mix(in srgb, var(--white) 40%, transparent);
+    border-top-color: var(--white);
+    animation: spin 800ms linear infinite;
+  }
+  .spinner[hidden] { display: none; }
+  @keyframes spin { to { rotate: 360deg; } }
+
+  /* ---- Honeypot ---- */
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .inquiry { position: relative; }
+
+  /* ---- No JS: every step shows, so space them out ---- */
+  :global(html:not(.js)) .step + .step {
+    border-top: 1px solid var(--champagne-200);
+    padding-top: var(--space-8);
+  }
+</style>

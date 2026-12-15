@@ -1,0 +1,102 @@
+---
+/**
+ * /book: "Check my date", conversion metric #1. Short hero, the four-step form,
+ * and "What happens next" (sticky on desktop, a <details> on phones).
+ * bookingPage: no header pill and no sticky bar, so the form owns the screen.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import InquiryForm from '@/components/book/InquiryForm.astro';
+import NextSteps from '@/components/book/NextSteps.astro';
+import Clock from '@lucide/astro/icons/clock';
+import Timer from '@lucide/astro/icons/timer';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import { site } from '@/lib/site';
+import { businessSchema, ids } from '@/lib/seo';
+
+const crumbs = [{ name: 'Check my date', path: '/book/' }];
+const pageUrl = new URL('/book/', Astro.site).toString();
+const contactPage = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Check my date: book Rosie Hosts',
+  url: pageUrl,
+  about: { '@id': ids.business() },
+  mainEntity: { '@id': ids.business() },
+  inLanguage: 'en-PH',
+};
+---
+<BaseLayout
+  title="Check my date · Events host Philippines | Rosie Hosts"
+  description="Check if I'm free on your date. Bubbly Taglish host for weddings, debuts, birthdays and corporate events in Manila, Cavite and Tagaytay. I reply in 24 hours."
+  bookingPage
+  og="book"
+  breadcrumbs={crumbs}
+  jsonLd={[businessSchema(), contactPage]}
+>
+  <PageHero label={`Now booking · ${site.bookingYear}`} title="Check my" accent="date." crumbs={crumbs} size="headline">
+    <p>Tell me the when, where and what, and I'll tell you if the mic is free. Promise, it's quicker than choosing your entourage.</p>
+    <ul class="mt-4 flex flex-wrap gap-2 text-small" aria-label="Good to know">
+      <li class="reassure"><Clock size={18} aria-hidden="true" />I reply within 24 hours</li>
+      <li class="reassure"><Timer size={18} aria-hidden="true" />Takes about 2 minutes</li>
+    </ul>
+  </PageHero>
+
+  <section data-ground="champagne" class="pb-12 pt-4 md:pb-16 md:pt-8" aria-label="Booking form">
+    <div class="wrap grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+      <div class="min-w-0">
+        <InquiryForm />
+      </div>
+
+      <!-- Desktop: sticky side panel -->
+      <aside class="side-panel card hidden p-6 lg:block" aria-labelledby="next-title-desktop">
+        <h2 id="next-title-desktop" class="sr-only">What happens next</h2>
+        <NextSteps showTitle={false} location="book-aside" />
+      </aside>
+
+      <!-- Phones and tablets: collapsible -->
+      <details class="next-details card lg:hidden">
+        <summary class="flex min-h-16 items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <span class="flex flex-col">
+            <span class="label">After you hit send</span>
+            <span class="font-display text-card-title text-berry-ink">What happens <em class="accent text-rose-600">next.</em></span>
+          </span>
+          <span class="details-icon grid size-8 flex-none place-items-center rounded-pill bg-rose-50 text-rose-600" aria-hidden="true">
+            <ChevronDown size={20} />
+          </span>
+        </summary>
+        <div class="px-4 pb-6 sm:px-6">
+          <NextSteps showTitle={false} location="book-details" />
+        </div>
+      </details>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .reassure {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    border: 1px solid var(--champagne-200);
+    color: var(--text-body);
+    font-weight: 600;
+  }
+  .reassure :global(svg) { color: var(--rose-600); }
+  @media (width >= 64rem) {
+    .side-panel {
+      position: sticky;
+      top: 96px;
+    }
+  }
+  summary:focus-visible {
+    outline-offset: -4px;
+    border-radius: var(--radius-lg);
+  }
+  .details-icon { transition: rotate 200ms var(--ease-pop); }
+  .next-details[open] .details-icon { rotate: 180deg; }
+</style>

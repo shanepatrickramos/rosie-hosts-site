@@ -1,0 +1,44 @@
+---
+/**
+ * Label + headline + accent word, e.g. label "01 · ABOUT", title "Meet", accent "Rosie."
+ * The accent is 1–2 words (Instrument Serif Italic, rosie-rose) and usually ends the headline.
+ * Put `accentFirst` when the accent opens the line. Default slot = lead paragraph.
+ */
+interface Props {
+  label?: string;
+  title: string;
+  accent?: string;
+  accentFirst?: boolean;
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'headline' | 'big';
+  align?: 'left' | 'center';
+  id?: string;
+  class?: string;
+}
+const {
+  label,
+  title,
+  accent,
+  accentFirst = false,
+  as: Tag = 'h2',
+  size = 'headline',
+  align = 'left',
+  id,
+  class: cls,
+} = Astro.props;
+
+if (accent && accent.trim().split(/\s+/).length > 2) {
+  throw new Error(`SectionHeading: accent "${accent}" is longer than 2 words (brand rule).`);
+}
+---
+<header class:list={['flex flex-col gap-2', align === 'center' ? 'items-center text-center' : 'items-start', cls]}>
+  {label && <p class="label">{label}</p>}
+  <Tag id={id} class:list={[size === 'big' ? 'text-big-headline' : 'text-headline']}>
+    {accent && accentFirst && <Fragment><em class="accent">{accent}</em>{' '}</Fragment>}{title}{accent && !accentFirst && <Fragment>{' '}<em class="accent">{accent}</em></Fragment>}
+  </Tag>
+  {Astro.slots.has('default') && (
+    <div class:list={['mt-2 max-w-prose text-lead text-(--g-text)', align === 'center' && 'mx-auto']}>
+      <slot />
+    </div>
+  )}
+</header>

@@ -1,0 +1,23 @@
+---
+/**
+ * Label: Bricolage Bold, CAPS, 0.16em ("01 · ABOUT", "NOW BOOKING · 2027").
+ * variant="text" is the plain label; the rest are pills. `tilt` leans it like the sticker.
+ */
+interface Props {
+  variant?: 'text' | 'rose' | 'soft' | 'white' | 'ink' | 'gold' | 'spotlight';
+  tilt?: boolean;
+  as?: 'span' | 'p' | 'div';
+  class?: string;
+}
+const { variant = 'text', tilt = false, as: Tag = 'span', class: cls } = Astro.props;
+const variantClass = {
+  text: 'label',
+  rose: 'pill',
+  soft: 'pill pill-soft',
+  white: 'pill pill-white',
+  ink: 'pill pill-ink',
+  gold: 'pill pill-gold',
+  spotlight: 'pill pill-spotlight',
+}[variant];
+---
+<Tag class:list={[variantClass, tilt && 'tilt', cls]}><slot /></Tag>

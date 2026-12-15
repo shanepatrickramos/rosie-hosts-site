@@ -1,0 +1,236 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import ReelCard from '@/components/ui/ReelCard.astro';
+import FilterChips from '@/components/ui/FilterChips.astro';
+import Instagram from '@/components/icons/Instagram.astro';
+import Facebook from '@/components/icons/Facebook.astro';
+import Copy from '@lucide/astro/icons/copy';
+import { site, eventTypeMeta, type EventType } from '@/lib/site';
+
+const crumbs = [{ name: 'Gallery', path: '/gallery' }];
+const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
+
+/** Crops come from each gallery Markdown file (`ratio`, `position`); entries without a ratio cycle through these. */
+const cycle = ['4/5', '1/1', '3/4', '2/3'];
+/** Phone columns are narrow, so every crop gets taller there: the caption stays on the fade, under the face. */
+const phoneRatio: Record<string, string> = { '1/1': '3/4', '4/5': '2/3', '3/4': '3/4', '2/3': '3/5' };
+
+const photos = await Promise.all(
+  (await getCollection('gallery')).sort(byOrder).map(async (g, i) => {
+    const crop = { ratio: g.data.ratio ?? cycle[i % cycle.length], position: g.data.position };
+    return {
+      id: g.id,
+      ...g.data,
+      ...crop,
+      ratioPhone: phoneRatio[crop.ratio] ?? crop.ratio,
+      full: await getImage({ src: g.data.image, width: Math.min(1280, g.data.image.width), format: 'webp' }),
+    };
+  }),
+);
+const reels = (await getCollection('reels')).sort(byOrder);
+
+const types = Object.keys(eventTypeMeta) as EventType[];
+const counts = {
+  all: photos.length,
+  ...Object.fromEntries(types.map((t) => [t, photos.filter((p) => p.eventType === t).length])),
+} as Record<EventType | 'all', number>;
+const tagLine = `${site.hashtag} ${site.handle}`;
+---
+<BaseLayout
+  title="Gallery and reels · Events host Philippines | Rosie Hosts"
+  description="Photos and reels from weddings, debuts, birthdays and corporate events I've hosted around Metro Manila, Cavite and Tagaytay. See your Taglish emcee in action."
+  og="gallery"
+  breadcrumbs={crumbs}
+>
+  <PageHero label="Gallery & reels" title="Proof it's always a" accent="party." crumbs={crumbs}>
+    <p>Weddings, debuts, birthdays and corporate nights, straight from the mic. Tap any photo to see it big, or pick your kind of event and see how I run the room.</p>
+    <Fragment slot="actions">
+      <StickerButton href="/book/" track="cta_check_date" data-track-location="gallery_hero">Check my date</StickerButton>
+      <ArrowLink href="#reels">Watch me host</ArrowLink>
+    </Fragment>
+  </PageHero>
+
+  <!-- The chips stay pinned while both the photos and the reels scroll by. -->
+  <div class="filter-scope">
+    <FilterChips target="#gallery-grid, #reels-grid" noun="photo" counts={counts} sticky label="Filter photos and reels by event type" />
+
+    <section data-ground="champagne" class="section-y" aria-labelledby="photos-title">
+      <div class="wrap">
+        <h2 id="photos-title" class="sr-only">Photos</h2>
+        <ul id="gallery-grid" class="masonry columns-2 gap-3 md:gap-6 lg:columns-3" data-filter-noun="photo">
+          {photos.map((p) => (
+            <li class="masonry-item" data-type={p.eventType}>
+              <a
+                href={p.full.src}
+                class="tile group relative isolate block overflow-hidden rounded-lg bg-champagne-200"
+                style={`--ratio:${p.ratio};--ratio-phone:${p.ratioPhone}`}
+                data-lb-src={p.full.src}
+                data-lb-type="image"
+                data-lb-alt={p.alt}
+                data-lb-caption={p.caption}
+                data-lb-group="gallery"
+              >
+                <Picture
+                  src={p.image}
+                  alt={p.alt}
+                  formats={['avif', 'webp']}
+                  widths={[240, 360, 480, 640, 960].filter((w) => w <= p.image.width)}
+                  sizes="(min-width: 75rem) 24rem, (min-width: 64rem) 30vw, 50vw"
+                  loading="lazy"
+                  class="tile-img absolute inset-0 h-full w-full object-cover"
+                  style={`object-position:${p.position}`}
+                />
+                <span class="photo-fade"></span>
+                <span class="absolute inset-x-3 bottom-3 flex flex-col items-start gap-2 md:inset-x-4 md:bottom-4">
+                  <span class="pill">{eventTypeMeta[p.eventType].label}</span>
+                  <span class="tile-caption text-caption font-medium text-white sm:text-small">{p.caption}</span>
+                  {p.credit && <span class="text-caption text-champagne-200">{p.credit}</span>}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="reels" data-ground="ink" class="reels section-y" aria-labelledby="reels-title">
+      <div class="wrap flex flex-col gap-8 md:gap-12">
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <SectionHeading id="reels-title" label="Reels" title="Watch me" accent="host.">
+            <p>Thirty seconds of the real thing: the entrances, the games, the crowd going wild. Tap one to play, sound on.</p>
+          </SectionHeading>
+          <a href={site.instagram} target="_blank" rel="noopener" class="link-arrow flex-none"><Instagram size={20} />More reels on Instagram</a>
+        </div>
+        <ul id="reels-grid" class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6" data-filter-noun="reel">
+          {reels.map((r) => (
+            <li data-type={r.data.eventType}>
+              <ReelCard
+                poster={r.data.poster}
+                posterAlt={r.data.posterAlt}
+                title={r.data.title}
+                label={r.data.label}
+                src={r.data.src}
+                kind={r.data.kind}
+                position={r.data.posterPosition}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- #RosieHosts tag prompt -->
+  <section data-ground="white" class="section-y" aria-labelledby="tag-title">
+    <div class="wrap grid items-center gap-12 md:grid-cols-[3fr_2fr] lg:gap-16">
+      <div class="flex flex-col items-start gap-6">
+        <SectionHeading id="tag-title" label="Were you there?" title="Share the" accent="kilig.">
+          <p>Tag <strong class="font-semibold text-berry-ink">{site.hashtag}</strong> and <strong class="font-semibold text-berry-ink">{site.handle}</strong> on your photos and reels from the party. Your shot could end up right here on the wall.</p>
+        </SectionHeading>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <StickerButton href={site.instagram} variant="outline" target="_blank" rel="noopener">
+            <Instagram size={20} slot="icon" />
+            Follow on Instagram
+          </StickerButton>
+          <a href={site.facebook} target="_blank" rel="noopener" class="link-arrow"><Facebook size={20} />Find me on Facebook</a>
+        </div>
+      </div>
+      <div class="flex flex-col items-center gap-6 py-6">
+        <p class="tag-sticker tilt font-display text-headline text-white" aria-hidden="true">{site.hashtag}</p>
+        <button type="button" class="copy-tag btn btn-outline" data-copy={tagLine}>
+          <Copy size={20} aria-hidden="true" />
+          Copy the tags
+        </button>
+        <p class="min-h-tap text-center text-small text-soft" aria-live="polite" data-copy-status></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .masonry > li {
+    break-inside: avoid;
+    margin-bottom: var(--space-3);
+  }
+  @media (width >= 48rem) {
+    .masonry > li {
+      margin-bottom: var(--space-6);
+    }
+  }
+  .tile {
+    aspect-ratio: var(--ratio-phone, var(--ratio));
+  }
+  @media (width >= 40rem) {
+    .tile {
+      aspect-ratio: var(--ratio);
+    }
+  }
+  .tile-img {
+    transition: scale 500ms var(--ease-out-soft);
+  }
+  .tile:hover .tile-img,
+  .tile:focus-visible .tile-img {
+    scale: 1.05;
+  }
+  /* Phones: tiles are narrow, so the caption keeps to two lines (full text in the viewer). */
+  .tile-caption {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  @media (width >= 40rem) {
+    .tile-caption {
+      -webkit-line-clamp: unset;
+      line-clamp: unset;
+      display: block;
+    }
+  }
+  /* Filtered-in items pop back gently (motion only when welcome). */
+  @media (prefers-reduced-motion: no-preference) {
+    .masonry > li:not([hidden]),
+    #reels-grid > li:not([hidden]) {
+      animation: tile-in 320ms var(--ease-out-soft);
+    }
+    @keyframes tile-in {
+      from {
+        opacity: 0;
+        translate: 0 8px;
+      }
+    }
+  }
+  .reels {
+    scroll-margin-top: var(--space-8); /* + html scroll-padding: clears header and the pinned chips */
+  }
+  .tag-sticker {
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-pill);
+    background: var(--rosie-rose);
+    box-shadow: var(--sticker-edge);
+    white-space: nowrap;
+  }
+  :global(html:not(.js)) .copy-tag {
+    display: none;
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.copy-tag');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  btn?.addEventListener('click', async () => {
+    const text = btn.dataset.copy ?? '';
+    try {
+      await navigator.clipboard.writeText(text);
+      if (status) status.textContent = 'Copied. Paste it in your caption.';
+    } catch {
+      if (status) status.textContent = `Copy this into your caption: ${text}`;
+    }
+  });
+</script>

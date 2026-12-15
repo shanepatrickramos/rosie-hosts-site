@@ -1,0 +1,67 @@
+---
+/**
+ * A package tier. variant="gold" is the VIP tier: the ONLY place gold appears.
+ * variant="featured" carries the section's one rose CTA; the others stay quiet.
+ */
+import Check from '@lucide/astro/icons/check';
+import Clock from '@lucide/astro/icons/clock';
+import StickerButton from './StickerButton.astro';
+
+interface Props {
+  name: string;
+  tagline: string;
+  hours: string;
+  /** e.g. "₱{{TODO}}" */
+  priceFrom: string;
+  inclusions: string[];
+  href: string;
+  cta?: string;
+  badge?: string;
+  variant?: 'default' | 'featured' | 'gold';
+  class?: string;
+}
+const { name, tagline, hours, priceFrom, inclusions, href, cta = 'Check my date', badge, variant = 'default', class: cls } = Astro.props;
+const buttonVariant = variant === 'gold' ? 'gold' : variant === 'featured' ? 'primary' : 'outline';
+---
+<article class:list={['package card relative flex h-full flex-col gap-6 p-6', `package-${variant}`, cls]}>
+  {badge && (
+    <span class:list={['pill tilt absolute right-6 top-0 -translate-y-1/2', variant === 'gold' && 'pill-gold']}>{badge}</span>
+  )}
+  <header class="flex flex-col gap-2">
+    <h3 class="text-subhead">{name}</h3>
+    <p class="text-base text-soft">{tagline}</p>
+  </header>
+  <div class="flex flex-col gap-1 border-y border-champagne-200 py-4">
+    <span class="label">Starts at</span>
+    <span class="font-display text-headline whitespace-nowrap text-berry-ink">{priceFrom}</span>
+    <span class="inline-flex items-center gap-2 text-small text-muted"><Clock size={16} aria-hidden="true" />{hours}</span>
+  </div>
+  <ul class="flex grow flex-col gap-3">
+    {inclusions.map((item) => (
+      <li class="flex items-start gap-3 text-base text-body">
+        <span class="package-check mt-1 grid size-4 flex-none place-items-center rounded-pill"><Check size={12} stroke-width={3} aria-hidden="true" /></span>
+        <span>{item}</span>
+      </li>
+    ))}
+  </ul>
+  <StickerButton href={href} variant={buttonVariant} block>{cta}<span class="sr-only">, {name} package</span></StickerButton>
+</article>
+
+<style>
+  .package-check {
+    background: var(--rose-100);
+    color: var(--rose-700);
+  }
+  .package-featured {
+    border-color: var(--rose-300);
+    box-shadow: 0 4px 0 var(--rose-300);
+  }
+  .package-gold {
+    border: 2px solid var(--gold);
+    box-shadow: 0 4px 0 var(--gold);
+  }
+  .package-gold .package-check {
+    background: var(--gold);
+    color: var(--berry-ink);
+  }
+</style>

@@ -1,0 +1,70 @@
+<!-- @dsCard group="Social" height=420 width=960 subtitle="Booking post, event recap post and reel cover" -->
+<div class="row">
+  <figure>
+    <article class="post booking" aria-label="Booking announcement post">
+      <div class="label">Now booking · 2027</div>
+      <h2 class="hl">Got a date?<br><span class="ink">I've got</span> the mic.</h2>
+      <footer>
+        <img class="sticker" src="/_blob/503311bc3ddef1a19b70af9ef2e37e1d" alt="#RosieHosts">
+        <span class="dm">DM @rosiehostsbyrosegallo</span>
+      </footer>
+    </article>
+    <figcaption><b>Post</b> · booking announcement</figcaption>
+  </figure>
+
+  <figure>
+    <article class="post photo" aria-label="Event recap post">
+      <img class="bg" src="/_blob/dda51b4c9a00f14e5482bb3405ef31d1" alt="">
+      <div class="fade"></div>
+      <div class="copy">
+        <span class="pill">Wedding · Tagaytay</span>
+        <h2 class="hl">Event recap</h2>
+        <img class="sticker" src="/_blob/47b476e87dcc949d1154ec668d9a882a" alt="#RosieHosts">
+      </div>
+    </article>
+    <figcaption><b>Post</b> · event recap</figcaption>
+  </figure>
+
+  <figure>
+    <article class="post photo reel" aria-label="Reel cover">
+      <img class="bg" src="/_blob/50a9caa6ada9d3e0ee17156252863d35" alt="">
+      <div class="fade"></div>
+      <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      <div class="copy">
+        <h2 class="hl">Debut<br>highlights</h2>
+        <img class="sticker" src="/_blob/47b476e87dcc949d1154ec668d9a882a" alt="#RosieHosts">
+      </div>
+    </article>
+    <figcaption><b>Reel</b> cover</figcaption>
+  </figure>
+</div>
+<style>
+  html, body { margin: 0; background: var(--champagne); }
+  .row { display: flex; gap: var(--space-6); justify-content: center; align-items: flex-start; padding: var(--space-6) 0; }
+  figure { margin: 0; }
+  figcaption { margin-top: var(--space-2); font-family: var(--font-sans); font-size: 13px; line-height: 18px; color: var(--text-body); }
+  .post { position: relative; box-sizing: border-box; width: 300px; height: 300px; border-radius: var(--radius-lg); overflow: hidden; font-family: var(--font-sans); }
+  .hl { margin: 0; font-family: var(--font-display); font-weight: 700; color: var(--white); }
+
+  .booking { background: var(--rosie-rose); padding: var(--space-6); }
+  .booking .label { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--white); }
+  .booking .hl { margin-top: 64px; font-size: 38px; line-height: 1.02; }
+  .booking .ink { color: var(--berry-ink); }
+  .booking footer { position: absolute; left: var(--space-6); right: var(--space-6); bottom: var(--space-6); display: flex; align-items: center; justify-content: space-between; }
+  .booking .sticker { width: 104px; display: block; }
+  .booking .dm { font-size: 10px; line-height: 14px; font-weight: 500; color: var(--white); text-align: right; }
+
+  .photo .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+  .photo .fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.7) 100%); }
+  .photo .copy { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }
+  .photo .hl { font-size: 32px; line-height: 1.05; margin: var(--space-2) 0 var(--space-3); }
+  .photo .sticker { width: 96px; display: block; }
+  .pill { display: inline-block; padding: 5px var(--space-3); border-radius: var(--radius-pill); background: var(--rosie-rose); font-size: 10px; line-height: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--white); }
+
+  .reel { width: 180px; height: 320px; }
+  .reel .bg { object-position: center 20%; }
+  .reel .hl { font-size: 24px; }
+  .reel .sticker { width: 80px; }
+  .play { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; transform: translate(-50%, -50%); fill: none; stroke: var(--white); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+<script>/* static templates */</script>

@@ -1,0 +1,220 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import { site } from '@/lib/site';
+import { faqSchema } from '@/lib/seo';
+
+import curiousPhoto from '@/assets/photos/rosie-smiling.jpg';
+
+const crumbs = [{ name: 'FAQ', path: '/faq' }];
+
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const answer = (f: (typeof faqs)[number]) => f.rendered?.html ?? '';
+
+/** Group order, ids and headings. Headline accent is the last 1–2 words. */
+const groups = [
+  { name: 'Booking', id: 'booking', title: 'Locking in', accent: 'your date.', lead: 'The when, the how, and what I need from you.' },
+  { name: 'Pricing', id: 'pricing', title: 'Money talk, made', accent: 'easy.', lead: 'Rates, deposits and the fine print, said plainly.' },
+  { name: 'On the day', id: 'on-the-day', title: 'On the', accent: 'big day.', lead: 'Weddings, debuts, birthdays and corporate nights: how I run the mic.' },
+  { name: 'Travel', id: 'travel', title: 'Yes, I', accent: 'travel.', lead: 'From Metro Manila to Tagaytay and beyond.' },
+] as const;
+
+const grouped = groups
+  .map((g, i) => ({
+    ...g,
+    num: String(i + 1).padStart(2, '0'),
+    items: faqs.filter((f) => f.data.group === g.name).map((f) => ({ q: f.data.question, a: answer(f) })),
+  }))
+  .filter((g) => g.items.length > 0);
+
+// Only confirmed answers go into FAQPage markup ({{TODO}} items are dropped; none left = no FAQPage).
+const jsonLd = faqSchema(faqs.map((f) => ({ question: f.data.question, answer: answer(f) })));
+---
+<BaseLayout
+  title="FAQ · Wedding and events host Philippines | Rosie Hosts"
+  description="Booking, rates, deposits, Taglish hosting and travel to Cavite, Tagaytay and beyond: answers from Rose Gallo, your events host and emcee in the Philippines."
+  og="faq"
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+  signOffCta={false}
+>
+  <PageHero label="FAQ" title="Questions? I've got" accent="answers." crumbs={crumbs}>
+    <p>Everything couples, debutantes, birthday celebrants and event teams ask me before they book. Can't find yours? <a href={site.messenger} class="link" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="faq_hero">Message me on Messenger</a>.</p>
+  </PageHero>
+
+  <section data-ground="champagne" class="section-y" aria-label="Frequently asked questions">
+    <div class="wrap faq-layout grid gap-8 lg:gap-12">
+      <nav class="faq-nav" aria-label="FAQ topics">
+        <p class="label">Jump to</p>
+        <ul class="mt-3 flex flex-wrap gap-2 lg:flex-col lg:items-start">
+          {grouped.map((g) => (
+            <li>
+              <a href={`#${g.id}`} class="faq-jump" data-faq-jump={g.id}>
+                {g.name}
+                <span class="faq-count" aria-hidden="true">{g.items.length}</span>
+                <span class="sr-only">({g.items.length} questions)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 hidden max-w-[14rem] text-small text-soft lg:block">
+          Still stuck? <a href={site.messenger} class="link" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="faq_nav">Ask me directly</a>. I reply within 24 hours.
+        </p>
+      </nav>
+
+      <div class="flex min-w-0 flex-col gap-12 md:gap-16">
+        {grouped.map((g) => (
+          <section id={g.id} class="faq-group flex flex-col gap-6" aria-labelledby={`${g.id}-title`} data-faq-group>
+            <SectionHeading id={`${g.id}-title`} label={`${g.num} · ${g.name}`} title={g.title} accent={g.accent}>
+              <p>{g.lead}</p>
+            </SectionHeading>
+            <Accordion items={g.items} />
+          </section>
+        ))}
+
+        <!-- Still curious? -->
+        <section data-sticky-end class="card curious grid overflow-hidden md:grid-cols-[2fr_3fr]" aria-labelledby="curious-title">
+          <div class="curious-photo bg-champagne-200">
+            <Picture
+              src={curiousPhoto}
+              alt="Rosie smiling warmly, ready to answer your questions"
+              formats={['avif', 'webp']}
+              widths={[360, 540, 720].filter((w) => w <= curiousPhoto.width)}
+              sizes="(min-width: 48rem) 20rem, 100vw"
+              loading="lazy"
+              class="h-full w-full object-cover"
+              style="object-position:center 25%"
+            />
+          </div>
+          <div class="flex flex-col items-start justify-center gap-6 p-6 md:p-8 lg:p-12">
+            <SectionHeading id="curious-title" label="Still curious?" title="Just ask" accent="me.">
+              <p class="text-body">Every event is a little different. Tell me about yours and I'll answer the questions that aren't on this page, usually within 24 hours.</p>
+            </SectionHeading>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <StickerButton href="/book/" track="cta_check_date" data-track-location="faq_curious">Check my date</StickerButton>
+              <a href={site.messenger} class="link-arrow" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="faq_curious">
+                <MessageCircle size={20} aria-hidden="true" />
+                <span>Message me on Messenger</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Groups land below the fixed header (64px, 72px on desktop). */
+  .faq-group {
+    scroll-margin-top: calc(64px + var(--space-6));
+  }
+  @media (width >= 64rem) {
+    .faq-layout {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      align-items: start;
+    }
+    .faq-nav {
+      position: sticky;
+      top: calc(72px + var(--space-8));
+    }
+    .faq-group {
+      scroll-margin-top: calc(72px + var(--space-8));
+    }
+  }
+
+  /* Jump pills: quiet white pills; the current group fills rose-600. */
+  .faq-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--champagne-300);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--berry-ink);
+    font-weight: 600;
+    box-shadow: 0 2px 0 var(--champagne-300);
+    transition: background-color 150ms, color 150ms, border-color 150ms, translate 150ms var(--ease-out-soft);
+  }
+  .faq-jump:hover {
+    border-color: var(--rose-300);
+    translate: 0 -2px;
+  }
+  .faq-jump:focus-visible {
+    border-radius: var(--radius-pill);
+  }
+  .faq-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--rose-50);
+    color: var(--rose-700);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+  .faq-jump[aria-current='true'] {
+    background: var(--rose-600);
+    border-color: var(--rose-600);
+    color: var(--white);
+    box-shadow: 0 2px 0 var(--rose-800);
+  }
+  .faq-jump[aria-current='true'] .faq-count {
+    background: var(--white);
+    color: var(--rose-600);
+  }
+
+  .curious-photo {
+    aspect-ratio: 4 / 3;
+  }
+  @media (width >= 48rem) {
+    .curious-photo {
+      aspect-ratio: auto;
+      min-height: 100%;
+    }
+  }
+</style>
+
+<script>
+  // Highlight the jump pill for the group currently in view.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-faq-jump]')].map((a) => [a.dataset.faqJump!, a]),
+  );
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-faq-group]')];
+  if (links.size && groups.length && 'IntersectionObserver' in window) {
+    const visible = new Set<string>();
+    const setCurrent = () => {
+      const current = groups.find((g) => visible.has(g.id))?.id;
+      links.forEach((a, id) => {
+        if (id === current) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+        setCurrent();
+      },
+      { rootMargin: '-30% 0px -60% 0px' },
+    );
+    groups.forEach((g) => io.observe(g));
+  }
+</script>

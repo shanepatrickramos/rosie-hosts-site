@@ -1,0 +1,329 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import PackageCard from '@/components/ui/PackageCard.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import Check from '@lucide/astro/icons/check';
+import Minus from '@lucide/astro/icons/minus';
+import Clock from '@lucide/astro/icons/clock-plus';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Mic from '@lucide/astro/icons/mic';
+import Dices from '@lucide/astro/icons/dices';
+import Wallet from '@lucide/astro/icons/wallet';
+import CalendarSync from '@lucide/astro/icons/calendar-sync';
+import CalendarX from '@lucide/astro/icons/calendar-x';
+import Car from '@lucide/astro/icons/car';
+import { site } from '@/lib/site';
+import { addOns, compareRows, pointers, terms, type Cell } from '@/data/packages-extras';
+
+import helperPhoto from '@/assets/photos/rosie-laughing.jpg';
+
+const crumbs = [{ name: 'Packages', path: '/packages' }];
+
+const packages = (await getCollection('packages')).sort((a, b) => a.data.order - b.data.order);
+const bookHref = (id: string) => `/book/?package=${id}`;
+
+/** Hours lead the comparison, straight from the package content. */
+const rows: { feature: string; note?: string; values: Record<string, Cell> }[] = [
+  { feature: 'Hosting hours', values: Object.fromEntries(packages.map((p) => [p.id, p.data.hours])) },
+  ...compareRows,
+];
+
+const pricingFaqs = (await getCollection('faqs', (f) => f.data.group === 'Pricing'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3)
+  .map((f) => ({ q: f.data.question, a: f.rendered?.html ?? '' }));
+
+const addOnIcons = { clock: Clock, map: MapPin, mic: Mic, dice: Dices };
+const termIcons = [Wallet, CalendarSync, CalendarX, Car];
+
+/** No prices in schema until Rosie confirms them: the catalog only names what's on offer. */
+const offerCatalog = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Event hosting packages',
+  serviceType: 'Event host and emcee',
+  provider: { '@id': new URL('/#business', Astro.site).toString() },
+  areaServed: site.areas.map((name) => ({ '@type': 'Place', name })),
+  availableLanguage: ['English', 'Filipino'],
+  url: new URL('/packages', Astro.site).toString(),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Rosie Hosts packages',
+    itemListElement: packages.map((p) => ({
+      '@type': 'Offer',
+      name: `${p.data.name} package`,
+      description: p.data.tagline,
+      url: new URL(bookHref(p.id), Astro.site).toString(),
+      itemOffered: { '@type': 'Service', name: `${p.data.name} hosting package` },
+    })),
+  },
+};
+---
+<BaseLayout
+  title="Packages and rates · Events host Philippines | Rosie Hosts"
+  description="Compare my Essentials, Signature and VIP hosting packages: hours, scripts, games and Taglish emceeing for weddings, debuts, birthdays and corporate events."
+  og="packages"
+  breadcrumbs={crumbs}
+  jsonLd={offerCatalog}
+>
+  <PageHero label="Packages" title="Your party, your" accent="package." crumbs={crumbs}>
+    <p>Three ways to book me, all with a pre-event call, a script written for your crowd and a host who plays nice with your coordinator. Choose the one that fits your party, then add what you need.</p>
+    <Fragment slot="actions">
+      <ArrowLink href="#compare">Compare every inclusion</ArrowLink>
+      <ArrowLink href="#which">Not sure which one?</ArrowLink>
+    </Fragment>
+  </PageHero>
+
+  <!-- 1 · Tiers -->
+  <section data-ground="champagne" class="section-y" aria-labelledby="tiers-title">
+    <div class="wrap flex flex-col gap-12">
+      <h2 id="tiers-title" class="sr-only">Hosting packages</h2>
+      <ul class="grid items-stretch gap-8 md:grid-cols-3 md:gap-3 lg:gap-6">
+        {packages.map((p) => (
+          <li id={`pkg-${p.id}`} class="tier">
+            <PackageCard {...p.data} href={bookHref(p.id)} />
+          </li>
+        ))}
+      </ul>
+      <p class="mx-auto max-w-prose text-center text-small text-muted">
+        Prices are starting rates for Metro Manila. Your final quote depends on your date, venue and add-ons, and I send it before you pay a single peso.
+      </p>
+    </div>
+  </section>
+
+  <!-- 2 · Which one? -->
+  <section id="which" data-ground="white" class="section-y" aria-labelledby="which-title">
+    <div class="wrap grid items-center gap-8 md:grid-cols-[1fr_1.4fr] md:gap-12 lg:gap-16">
+      <div class="mx-auto w-full max-w-[22rem] overflow-hidden rounded-lg bg-champagne-200 md:mx-0 md:max-w-none" style="aspect-ratio:4/5">
+        <Picture
+          src={helperPhoto}
+          alt="Rosie laughing beside white drapes and warm globe lights"
+          formats={['avif', 'webp']}
+          widths={[360, 540, 720]}
+          sizes="(min-width: 48rem) 36vw, 22rem"
+          loading="lazy"
+          class="h-full w-full object-cover"
+          style="object-position:center 30%"
+        />
+      </div>
+      <div class="flex flex-col gap-8">
+        <SectionHeading id="which-title" label="Quick guide" title="Not sure which" accent="one?">
+          <p>Here's how I'd pick, if I were you.</p>
+        </SectionHeading>
+        <ol class="flex flex-col gap-3">
+          {pointers.map((pt, i) => (
+            <li class:list={['pointer card flex gap-4 p-4 md:p-6', `pointer-${pt.pkg}`]}>
+              <span class="pointer-num grid size-12 flex-none place-items-center rounded-pill font-display text-card-title font-bold" aria-hidden="true">{i + 1}</span>
+              <div class="flex flex-col gap-1">
+                <p class="text-small text-muted">If you want: <span class="font-semibold text-body">{pt.ifYou}</span></p>
+                <h3 class="text-card-title">Go <a href={`#pkg-${pt.pkg}`} class="link">{pt.pick}</a>.</h3>
+                <p class="text-base text-soft">{pt.why}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="text-base text-soft">
+          Still torn? <a href={site.messenger} class="link" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="packages_which">Message me on Messenger</a> and I'll tell you honestly, even if it's the smaller one.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Comparison: table from lg up, stacked cards below -->
+  <section id="compare" data-ground="champagne" class="section-y" aria-labelledby="compare-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <SectionHeading id="compare-title" label="Side by side" title="Every inclusion," accent="compared.">
+        <p>No fine print hiding anywhere. This is exactly what comes with each package.</p>
+      </SectionHeading>
+
+      <div class="compare-table card hidden overflow-hidden lg:block">
+        <table class="w-full border-collapse text-left">
+          <caption class="sr-only">What each Rosie Hosts package includes, compared</caption>
+          <thead>
+            <tr>
+              <td class="w-[34%] p-6 align-bottom"><span class="label">What you get</span></td>
+              {packages.map((p) => (
+                <th scope="col" class:list={['col-head p-6 align-bottom', `col-${p.data.variant}`]}>
+                  <span class="flex flex-col gap-1">
+                    {p.data.badge && <span class:list={['pill self-start', p.data.variant === 'gold' && 'pill-gold']}>{p.data.badge}</span>}
+                    <span class="font-display text-subhead text-berry-ink">{p.data.name}</span>
+                    <span class="text-small font-normal text-muted">Starts at <span class="font-semibold text-body">{p.data.priceFrom}</span></span>
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <th scope="row" class="px-6 py-4 align-top font-normal">
+                  <span class="block font-semibold text-berry-ink">{r.feature}</span>
+                  {r.note && <span class="block text-small text-muted">{r.note}</span>}
+                </th>
+                {packages.map((p) => {
+                  const v = r.values[p.id];
+                  return (
+                    <td class:list={['px-6 py-4 align-top', `col-${p.data.variant}`]}>
+                      {v === false ? (
+                        <span class="flex items-center gap-2 text-muted"><span class="cmp-no grid size-6 flex-none place-items-center rounded-pill"><Minus size={14} stroke-width={3} aria-hidden="true" /></span><span class="sr-only">Not included</span></span>
+                      ) : (
+                        <span class="flex items-start gap-2">
+                          <span class:list={['cmp-yes grid size-6 flex-none place-items-center rounded-pill', p.data.variant === 'gold' && 'cmp-gold']}><Check size={14} stroke-width={3} aria-hidden="true" /></span>
+                          {v === true ? <span class="sr-only">Included</span> : <span class="text-base text-body">{v}</span>}
+                        </span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="p-6"><span class="sr-only">Book a package</span></td>
+              {packages.map((p) => (
+                <td class:list={['p-6', `col-${p.data.variant}`]}>
+                  <ArrowLink href={bookHref(p.id)}>Book {p.data.name}</ArrowLink>
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <ul class="grid gap-6 md:grid-cols-3 md:gap-3 lg:hidden" aria-label="Package inclusions, by package">
+        {packages.map((p) => (
+          <li class:list={['card cmp-card flex flex-col', `cmp-card-${p.data.variant}`]}>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-champagne-200 p-4">
+              <h3 class="text-card-title">{p.data.name}</h3>
+              <span class="text-small text-muted">Starts at <span class="font-semibold text-body">{p.data.priceFrom}</span></span>
+            </div>
+            <ul class="flex grow flex-col divide-y divide-champagne-200 px-4">
+              {rows.map((r) => {
+                const v = r.values[p.id];
+                return (
+                  <li class:list={['flex items-start gap-3 py-3', v === false && 'text-muted']}>
+                    {v === false ? (
+                      <span class="cmp-no mt-px grid size-6 flex-none place-items-center rounded-pill"><Minus size={14} stroke-width={3} aria-hidden="true" /></span>
+                    ) : (
+                      <span class:list={['cmp-yes mt-px grid size-6 flex-none place-items-center rounded-pill', p.data.variant === 'gold' && 'cmp-gold']}><Check size={14} stroke-width={3} aria-hidden="true" /></span>
+                    )}
+                    <span class="flex flex-col text-base">
+                      <span class:list={[v === false ? 'text-muted' : 'text-body']}>
+                        <span class="sr-only">{v === false ? 'Not included: ' : 'Included: '}</span>{r.feature}
+                      </span>
+                      {typeof v === 'string' && <span class="text-small text-soft">{v}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div class="border-t border-champagne-200 px-4 py-2">
+              <ArrowLink href={bookHref(p.id)}>Book {p.data.name}</ArrowLink>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 · Add-ons -->
+  <section data-ground="white" class="section-y" aria-labelledby="addons-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <SectionHeading id="addons-title" label="Add-ons" title="Make it" accent="extra.">
+        <p>Stack these on any package. Tell me in your inquiry and I'll fold them into your quote.</p>
+      </SectionHeading>
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        {addOns.map((a) => {
+          const Icon = addOnIcons[a.icon];
+          return (
+            <li class="card flex flex-col gap-4 p-6">
+              <span class="addon-icon tilt grid size-12 place-items-center rounded-pill bg-rose-50 text-rose-600"><Icon size={22} aria-hidden="true" /></span>
+              <div class="flex grow flex-col gap-2">
+                <h3 class="text-card-title">{a.title}</h3>
+                <p class="text-base text-soft">{a.text}</p>
+              </div>
+              <p class="border-t border-champagne-200 pt-4 font-display text-card-title text-berry-ink">{a.price}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5 · Booking terms -->
+  <section data-ground="ink" class="section-y" aria-labelledby="terms-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <SectionHeading id="terms-title" label="Booking terms" title="The fine print, said" accent="plainly.">
+        <p>Short version: a deposit saves your date, and everything else is in your contract before you sign.</p>
+      </SectionHeading>
+      <dl class="grid gap-x-12 gap-y-8 md:grid-cols-2">
+        {terms.map((t, i) => {
+          const Icon = termIcons[i % termIcons.length];
+          return (
+            <div class="term flex flex-col gap-2 border-t border-(--g-line) pt-6">
+              <dt class="flex items-center gap-4 font-display text-subhead text-white">
+                <span class="grid size-12 flex-none place-items-center rounded-pill bg-rose-900 text-rose-200" aria-hidden="true"><Icon size={22} aria-hidden="true" /></span>
+                {t.title}
+              </dt>
+              <dd class="pl-16 text-base text-(--g-soft)">{t.text}</dd>
+            </div>
+          );
+        })}
+      </dl>
+      <p class="text-base text-(--g-soft)">
+        Questions about any of this? <a href={site.messenger} class="link" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="packages_terms">Message me on Messenger</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- 6 · FAQ teaser -->
+  <section data-ground="champagne" class="section-y" aria-labelledby="pfaq-title">
+    <div class="wrap grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div class="flex flex-col items-start gap-4">
+        <SectionHeading id="pfaq-title" label="FAQ" title="Money" accent="questions.">
+          <p>The ones I get asked the most before people book.</p>
+        </SectionHeading>
+        <ArrowLink href="/faq/#pricing">All the answers</ArrowLink>
+      </div>
+      {pricingFaqs.length > 0 ? (
+        <Accordion items={pricingFaqs} name="pricing-faq" />
+      ) : (
+        <p class="card p-6 text-base text-soft">I'm still writing these up. In the meantime, <a href="/faq/" class="link">see my FAQ</a> or ask me directly.</p>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Badges sit half above the card, so give the row breathing room on phones. */
+  .tier { padding-top: var(--space-3); scroll-margin-top: 96px; }
+
+  .pointer-num { background: var(--rose-50); color: var(--rose-700); }
+  .pointer-signature .pointer-num { background: var(--rosie-rose); color: var(--white); }
+  .pointer-vip { border-color: var(--gold); }
+  .pointer-vip .pointer-num { background: var(--gold); color: var(--berry-ink); }
+
+  .cmp-yes { background: var(--rose-100); color: var(--rose-700); }
+  .cmp-gold { background: var(--gold); color: var(--berry-ink); }
+  .cmp-no { background: var(--champagne-100); color: var(--text-muted); }
+
+  .compare-table tbody tr + tr > *,
+  .compare-table tbody tr:first-child > * { border-top: 1px solid var(--champagne-200); }
+  .compare-table tfoot td { border-top: 1px solid var(--champagne-200); }
+  .compare-table .col-featured { background: var(--rose-50); }
+  .compare-table thead .col-gold { box-shadow: inset 0 4px 0 var(--gold); }
+  .compare-table thead .col-featured { box-shadow: inset 0 4px 0 var(--rosie-rose); }
+  .compare-table tbody tr:hover > * { background: color-mix(in srgb, var(--champagne) 60%, transparent); }
+  .compare-table tbody tr:hover > .col-featured { background: var(--rose-100); }
+
+  .cmp-card-featured { border-color: var(--rose-300); box-shadow: 0 4px 0 var(--rose-300); }
+  .cmp-card-gold { border: 2px solid var(--gold); box-shadow: 0 4px 0 var(--gold); }
+
+  .addon-icon { box-shadow: 0 3px 0 var(--rose-200); }
+</style>

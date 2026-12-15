@@ -1,0 +1,595 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* --------------------------------------------------------------------------
+   Fonts — self-hosted from the brand kit (public/fonts), swap, preloaded in
+   BaseLayout (Fredoka, Bricolage, Instrument Serif Italic). Instrument Serif is italic-only on the site.
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Fredoka";
+  src: url("/fonts/Fredoka-Variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/BricolageGrotesque-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* Metric-matched fallbacks so the swap doesn't shift the layout. */
+@font-face {
+  font-family: "Fredoka Fallback";
+  src: local("Arial Rounded MT Bold"), local("Arial Bold"), local("Arial");
+  size-adjust: 104%;
+  ascent-override: 93%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial");
+  size-adjust: 99%;
+  ascent-override: 94%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Georgia Italic"), local("Georgia-Italic"), local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  font-style: italic;
+  size-adjust: 88%;
+  ascent-override: 103%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+/* --------------------------------------------------------------------------
+   Tailwind theme — every default scale is cleared, then rebuilt from the kit.
+   If a utility isn't listed here, it isn't on brand.
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial;
+  --spacing: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
+
+  /* Families (kit: --font-display / --font-sans / --font-serif) */
+  --font-display: Fredoka, "Fredoka Fallback", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Bricolage Grotesque", "Bricolage Fallback", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+
+  /* Radii (kit: 6 / 12 / 16 / pill) */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Fluid web type scale. Kit names, web sizes (rem so user zoom is respected).
+     big-headline 44→88 · headline 34→46 · subhead 22→28 · card-title 19
+     lead 17→19 · base 16 (kit body 14, bumped for web) · small 14 · label/caption 12 */
+  --text-big-headline: clamp(2.75rem, 1.6rem + 5.6vw, 5.5rem);
+  --text-big-headline--line-height: 1;
+  --text-big-headline--font-weight: 700;
+  --text-headline: clamp(2.125rem, 1.6rem + 2.2vw, 2.875rem);
+  --text-headline--line-height: 1.1;
+  --text-headline--font-weight: 700;
+  --text-subhead: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  --text-subhead--line-height: 1.25;
+  --text-subhead--font-weight: 600;
+  --text-card-title: 1.1875rem;
+  --text-card-title--line-height: 1.3;
+  --text-card-title--font-weight: 600;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  --text-lead--line-height: 1.6;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.3;
+  --text-label--font-weight: 700;
+  --text-label--letter-spacing: 0.16em;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+
+  --tracking-label: 0.16em;
+  --tracking-normal: 0em;
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-body: 1.6;
+
+  /* Motion */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* sticker "peel" overshoot */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --container-page: 75rem; /* 1200px content width */
+  --container-prose: 40rem;
+}
+
+/* Values that point at kit variables are inlined so utilities emit var(--token). */
+@theme inline {
+  --color-rosie-rose: var(--rosie-rose);
+  --color-champagne: var(--champagne);
+  --color-champagne-100: var(--champagne-100);
+  --color-champagne-200: var(--champagne-200);
+  --color-champagne-300: var(--champagne-300);
+  --color-berry-ink: var(--berry-ink);
+  --color-rose-50: var(--rose-50);
+  --color-rose-100: var(--rose-100);
+  --color-rose-200: var(--rose-200);
+  --color-rose-300: var(--rose-300);
+  --color-rose-400: var(--rose-400);
+  --color-rose-500: var(--rose-500);
+  --color-rose-600: var(--rose-600);
+  --color-rose-700: var(--rose-700);
+  --color-rose-800: var(--rose-800);
+  --color-rose-900: var(--rose-900);
+  --color-gold: var(--gold);
+  --color-spotlight: var(--spotlight);
+  --color-white: var(--white);
+  --color-body: var(--text-body);
+  --color-soft: var(--text-soft);
+  --color-muted: var(--text-muted);
+  --color-muted-on-ink: var(--text-muted-on-ink);
+  --color-say: var(--say);
+  --color-avoid: var(--avoid);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Spacing: the kit's 8 steps and nothing else (p-5, gap-7… don't exist). */
+  --spacing-0: 0px;
+  --spacing-px: 1px;
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-12: var(--space-12);
+  --spacing-16: var(--space-16);
+  --spacing-tap: 44px; /* minimum tap target (dimension, not a gap) */
+
+  /* Depth: hard offset edges only. No blur, ever. */
+  --shadow-sticker: var(--sticker-edge);
+  --shadow-sticker-on-rose: var(--sticker-edge-on-rose);
+  --shadow-sticker-on-dark: var(--sticker-edge-on-dark);
+  --shadow-edge-line: 0 4px 0 var(--champagne-300);
+  --shadow-edge-rose: 0 4px 0 var(--rosie-rose);
+  --shadow-edge-gold: 0 4px 0 var(--gold);
+  --shadow-edge-ink: 0 4px 0 var(--berry-ink);
+  --shadow-none: 0 0 0 transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Grounds — a section declares its ground once; everything inside adapts.
+   champagne (day) · white · ink (evening stage) · rose (headline + CTA only)
+   -------------------------------------------------------------------------- */
+:root,
+[data-ground="champagne"],
+[data-ground="white"] {
+  --g-bg: var(--champagne);
+  --g-heading: var(--berry-ink);
+  --g-text: var(--text-body);
+  --g-soft: var(--text-soft);
+  --g-muted: var(--text-muted);
+  --g-label: var(--rose-600);
+  --g-link: var(--rose-600);
+  --g-accent: var(--rosie-rose);
+  --g-ring: var(--rose-600);
+  --g-line: var(--champagne-200);
+  --g-edge: var(--sticker-edge);
+}
+[data-ground="white"] {
+  --g-bg: var(--white);
+}
+[data-ground="ink"],
+[data-ground="photo"] {
+  --g-bg: var(--berry-ink);
+  --g-heading: var(--white);
+  --g-text: var(--champagne);
+  --g-soft: var(--champagne-200);
+  --g-muted: var(--text-muted-on-ink);
+  --g-label: var(--rose-200);
+  --g-link: var(--rose-200);
+  --g-accent: var(--rosie-rose);
+  --g-ring: var(--champagne);
+  --g-line: color-mix(in srgb, var(--champagne) 16%, transparent);
+  --g-edge: var(--sticker-edge-on-dark);
+}
+[data-ground="rose"] {
+  --g-bg: var(--rosie-rose);
+  --g-heading: var(--white);
+  --g-text: var(--white);
+  --g-soft: var(--white);
+  --g-muted: var(--white);
+  --g-label: var(--white);
+  --g-link: var(--white);
+  --g-accent: var(--berry-ink);
+  --g-ring: var(--white);
+  --g-line: color-mix(in srgb, var(--white) 32%, transparent);
+  --g-edge: var(--sticker-edge-on-rose);
+}
+[data-ground] {
+  background-color: var(--g-bg);
+  color: var(--g-text);
+}
+[data-ground="photo"] {
+  background-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--champagne);
+    color: var(--text-body);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 96px;
+  }
+  /* Phones: keep focused/scrolled-to elements clear of the fixed sticky CTA bar (md:hidden). */
+  @media (width < 48rem) {
+    html { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--g-heading);
+    text-wrap: balance;
+  }
+  p, li, figcaption {
+    text-wrap: pretty;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  ::selection {
+    background: var(--rose-100);
+    color: var(--berry-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--g-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  .btn:focus-visible,
+  .pill:focus-visible {
+    border-radius: var(--radius-pill);
+  }
+  summary {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Layout utilities
+   -------------------------------------------------------------------------- */
+/* Page container: 1200px content, gutters 16 → 24 → 32 → 64. */
+@utility wrap {
+  width: 100%;
+  max-width: calc(var(--container-page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  --gutter: var(--space-4);
+  @media (width >= 40rem) { --gutter: var(--space-6); }
+  @media (width >= 64rem) { --gutter: var(--space-8); }
+  @media (width >= 80rem) { --gutter: var(--space-16); }
+}
+/* Vertical rhythm between major sections: 48 on phones, 64 from tablet up. */
+@utility section-y {
+  padding-block: var(--space-12);
+  @media (width >= 48rem) { padding-block: var(--space-16); }
+}
+/* 12-column grid (4 on phones), 12px gap → 24px. */
+@utility grid-page {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+@utility tilt {
+  rotate: var(--sticker-tilt);
+}
+@utility sr-only-focusable {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-4);
+  z-index: 100;
+  translate: 0 -200%;
+  &:focus-visible { translate: 0 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Signature components (class API; the .astro components wrap these)
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* Accent word: Instrument Serif Italic, 1–2 words, ends the headline. */
+  .accent {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08em; /* optical match to Fredoka's x-height */
+    color: var(--g-accent);
+    letter-spacing: -0.01em;
+  }
+  /* On rose, the kit switches words to berry-ink Fredoka instead. */
+  [data-ground="rose"] .accent {
+    font-family: inherit;
+    font-style: normal;
+    font-weight: inherit;
+    font-size: 1em;
+    letter-spacing: 0;
+  }
+
+  /* Label: Bricolage Bold, CAPS, 0.16em. */
+  .label {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--g-label);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    /* rose-600 (not rosie-rose) so 12px white caps clear 4.5:1 */
+    background: var(--rose-600);
+    color: var(--white);
+  }
+  .pill-soft { background: var(--rose-100); color: var(--rose-700); }
+  .pill-white { background: var(--white); color: var(--rose-600); }
+  .pill-ink { background: var(--berry-ink); color: var(--champagne); }
+  .pill-gold { background: var(--gold); color: var(--berry-ink); }
+  .pill-spotlight { background: var(--spotlight); color: var(--berry-ink); }
+  /* Small white caps on a rose ground miss AA, so labels become white pills there. */
+  [data-ground="rose"] .label {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--rose-600);
+  }
+
+  /* Sticker button: pill + hard offset edge. Hover peels (half tilt), press sticks down. */
+  .btn {
+    --btn-bg: var(--rosie-rose);
+    --btn-fg: var(--white);
+    --btn-edge: var(--g-edge);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-pill);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    box-shadow: var(--btn-edge);
+    /* 19px bold = WCAG "large text", which white on rosie-rose (4.4:1) requires */
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    line-height: 1.2;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      rotate 180ms var(--ease-pop),
+      translate 120ms var(--ease-out-soft),
+      box-shadow 120ms var(--ease-out-soft);
+  }
+  .btn:hover {
+    rotate: calc(var(--sticker-tilt) / 2);
+    translate: 0 -2px;
+  }
+  .btn:active {
+    translate: 0 4px;
+    box-shadow: var(--shadow-none);
+  }
+  .btn[aria-disabled="true"],
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    rotate: none;
+    translate: none;
+  }
+  .btn-lg {
+    min-height: 56px;
+    padding: var(--space-4) var(--space-8);
+    font-size: 1.3125rem;
+  }
+  .btn-block { width: 100%; }
+  /* Secondary: quiet so the one rose CTA stays first. */
+  .btn-outline {
+    --btn-bg: var(--white);
+    --btn-fg: var(--berry-ink);
+    --btn-edge: 0 4px 0 var(--champagne-300);
+    border: 1px solid var(--champagne-300);
+    font-weight: 600;
+  }
+  [data-ground="ink"] .btn-outline,
+  [data-ground="photo"] .btn-outline {
+    --btn-bg: transparent;
+    --btn-fg: var(--champagne);
+    --btn-edge: 0 4px 0 var(--rose-900);
+    border-color: var(--champagne-200);
+  }
+  [data-ground="rose"] .btn-outline,
+  .btn-white {
+    --btn-bg: var(--white);
+    --btn-fg: var(--rose-600);
+    --btn-edge: var(--sticker-edge-on-rose);
+    border: 0;
+    font-weight: 700;
+  }
+  /* VIP only. */
+  .btn-gold {
+    --btn-bg: var(--gold);
+    --btn-fg: var(--berry-ink);
+    --btn-edge: 0 4px 0 var(--berry-ink);
+  }
+  .btn-ink {
+    --btn-bg: var(--berry-ink);
+    --btn-fg: var(--champagne);
+    --btn-edge: 0 4px 0 var(--rose-900);
+  }
+
+  /* Text link with a travelling arrow ("Watch me host →"). */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--g-link);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+    transition: text-decoration-color 150ms;
+  }
+  .link-arrow:hover { text-decoration-color: currentColor; }
+  .link-arrow > svg { transition: translate 180ms var(--ease-pop); flex: none; }
+  .link-arrow:hover > svg { translate: 4px 0; }
+
+  .link {
+    color: var(--g-link);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Card: white, 1px champagne-200 border. Interactive cards lift on a hard edge. */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--champagne-200);
+    border-radius: var(--radius-lg);
+    color: var(--text-body);
+    --g-heading: var(--berry-ink);
+    --g-text: var(--text-body);
+    --g-soft: var(--text-soft);
+    --g-muted: var(--text-muted);
+    --g-label: var(--rose-600);
+    --g-link: var(--rose-600);
+    --g-ring: var(--rose-600);
+    --g-edge: var(--sticker-edge);
+    --g-line: var(--champagne-200);
+  }
+  .card-lift {
+    transition:
+      translate 200ms var(--ease-pop),
+      box-shadow 200ms var(--ease-out-soft),
+      border-color 200ms;
+  }
+  .card-lift:hover,
+  .card-lift:focus-visible {
+    translate: 0 -4px;
+    border-color: var(--rose-300);
+    box-shadow: 0 4px 0 var(--rose-300);
+  }
+
+  /* Photo bottom fade: text sits here, never on faces. */
+  .photo-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      transparent 40%,
+      color-mix(in srgb, var(--berry-ink) 88%, transparent) 100%
+    );
+    pointer-events: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Motion: one quiet reveal. Only runs when JS is on and motion is welcome.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    translate: 0 16px;
+    transition:
+      opacity 500ms var(--ease-out-soft),
+      translate 500ms var(--ease-out-soft);
+    transition-delay: calc(var(--reveal-i, 0) * 70ms);
+  }
+  .js [data-reveal="sticker"] {
+    translate: 0 8px;
+    rotate: 4deg;
+    scale: 0.92;
+    transition:
+      opacity 300ms var(--ease-out-soft),
+      translate 450ms var(--ease-pop),
+      rotate 450ms var(--ease-pop),
+      scale 450ms var(--ease-pop);
+  }
+  .js [data-reveal].is-in {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
