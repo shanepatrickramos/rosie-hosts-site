@@ -60,7 +60,8 @@ const faqs = (await getCollection('faqs', (f) => f.data.events.includes(e.type))
 const faqItems = faqs.map((f) => ({ q: f.data.question, a: f.rendered?.html ?? '' }));
 
 // A second photo for the "what I do" column, different from the hero when possible.
-const sidePhoto = [photoSmiling, photoLaughing, photoMic].find((p) => p.src !== e.image.src) ?? photoSmiling;
+const stem = (src: string) => (src.split('?')[0].split('/').pop() ?? '').split('.')[0];
+const sidePhoto = [photoSmiling, photoLaughing, photoMic].find((p) => stem(p.src) !== stem(e.image.src)) ?? photoSmiling;
 const sideAlt = {
   [photoSmiling.src]: 'Rosie smiling warmly beside white florals, ready for the program to start',
   [photoLaughing.src]: 'Rosie laughing with guests under warm reception lights',

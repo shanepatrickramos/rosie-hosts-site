@@ -21,6 +21,8 @@ import TestimonialCard from '@/components/ui/TestimonialCard.astro';
 import PackageCard from '@/components/ui/PackageCard.astro';
 import StepList from '@/components/ui/StepList.astro';
 import Accordion from '@/components/ui/Accordion.astro';
+import FilterChips from '@/components/ui/FilterChips.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import MessageCircle from '@lucide/astro/icons/message-circle';
 
 import onTheMic from '@/assets/photos/rosie-on-the-mic.jpg';
@@ -540,10 +542,29 @@ const faq = [
     </div>
   </section>
 
+  <!-- Filters and breadcrumbs -->
+  <section id="filters" class="section-y" data-ground="champagne">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="14 · Filters" title="Find your kind of" accent="party.">
+        <p>Native toggle buttons with <code>aria-pressed</code>. The URL keeps the choice (<code>?type=debut</code>) and a live region says how many items show.</p>
+      </SectionHeading>
+      <FilterChips target="#sg-filter-list" noun="sample" param="sg" label="Filter the samples" counts={{ all: 4, wedding: 1, debut: 1, birthday: 1, corporate: 1 }} />
+      <ul id="sg-filter-list" class="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {(['wedding', 'debut', 'birthday', 'corporate'] as const).map((t) => (
+          <li data-type={t} class="card p-4 text-small capitalize">{t}</li>
+        ))}
+      </ul>
+      <div>
+        <p class="label mb-3">Breadcrumbs</p>
+        <Breadcrumbs crumbs={[{ name: 'Events', path: '/events' }, { name: 'Debuts', path: '/events/debuts' }]} />
+      </div>
+    </div>
+  </section>
+
   <!-- Motion -->
   <section id="motion" class="section-y" data-ground="champagne">
     <div class="wrap flex flex-col gap-8">
-      <SectionHeading label="14 · Motion" title="Stickers, not" accent="slides." />
+      <SectionHeading label="15 · Motion" title="Stickers, not" accent="slides." />
       <ul class="grid gap-3 md:grid-cols-3">
         {[
           { t: 'Reveal', d: 'data-reveal: fade up 16px, 500ms, staggered 70ms. Once only.' },
