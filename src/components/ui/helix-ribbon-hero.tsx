@@ -180,6 +180,10 @@ const CSS = [
   ".hrh-upper .hrh-line{text-transform:uppercase}",
   ".hrh-accent{font-family:var(--hrh-acc);font-style:var(--hrh-acc-s);font-weight:var(--hrh-acc-w);color:var(--hrh-acc-c);letter-spacing:0}",
   ".hrh-ch{display:inline-block}",
+  // these are sized and moved per frame and measured right after: a transition (even a site-wide
+  // near-zero one for reduced motion) would make the measurement read the old value. The letters
+  // inherit the line's font size, so they need it as much as the line does.
+  ".hrh-view,.hrh-view *,.hrh-count,.hrh-foot,.hrh-grid,.hrh-grid *{transition-property:none!important}",
   ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;background:var(--hrh-ph)}",
   ".hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}",
   ".hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.2,.75,.2,1) both}",
@@ -206,6 +210,7 @@ const CSS = [
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
   "@media (max-width:719px){.hrh-links{display:none}.hrh-hint{display:none}}",
+  "@media (max-height:520px){.hrh-bio,.hrh-hint{display:none}}",
   "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}}",
 ].join("\n")
 
@@ -337,6 +342,7 @@ export default function HelixRibbonHero({
       W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0,
       l1x: 0, l2x: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0,
     }
+    let footH = 0
     const layout = () => {
       const W = stage.clientWidth
       const H = stage.clientHeight
@@ -397,10 +403,21 @@ export default function HelixRibbonHero({
       const lg = cap * lineGap
       const bw = Math.max(w1 / 100 + gap + pw, o2 + w2 / 100)
       const bh = cap * 2 + lg
-      const f = Math.min((mobile ? 0.9 : 0.8) * W / bw, (mobile ? 0.36 : 0.47) * H / bh)
+      // the headline (with its descenders, and the count under it on phones) stays in the band
+      // between the top bar and the lead; on short screens it shrinks to fit
+      const navH = navRef.current ? navRef.current.offsetHeight : topInset
+      if (lead.offsetHeight) footH = foot.offsetHeight
+      const bandTop = navH + 12
+      const bandBottom = H - footH - 12
+      const tail = 0.24
+      const under = mobile ? 44 : 0
+      const fit = (bandBottom - bandTop - under) / (bh + tail)
+      const f = Math.max(20, Math.min((mobile ? 0.9 : 0.8) * W / bw, (mobile ? 0.36 : 0.47) * H / bh, fit))
       const capH = cap * f
       const left = -(bw * f) / 2 + (mobile ? 0 : W * 0.015)
-      const topY = H * (mobile ? -0.08 : -0.06) - (bh * f) / 2
+      const blockH = (bh + tail) * f + under
+      const wantTop = H / 2 + H * (mobile ? -0.08 : -0.06) - (bh * f) / 2
+      const topY = Math.max(bandTop, Math.min(wantTop, bandBottom - blockH)) - H / 2
       const place = (el: HTMLElement, x: number, capTop: number) => {
         el.style.fontSize = px(f / s)
         el.dataset.x = String(x / s)
@@ -429,7 +446,6 @@ export default function HelixRibbonHero({
       const cols = mobile ? 2 : 3
       const gx = mobile ? 12 : Math.round(g * 0.9)
       const gy = mobile ? 22 : Math.round(g * 1.2)
-      const navH = navRef.current ? navRef.current.offsetHeight : topInset
       const capRow = 22
       const rows = Math.ceil(tiles.length / cols)
       L.cols = cols

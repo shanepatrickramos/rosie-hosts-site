@@ -90,6 +90,18 @@ const ribbon = await Promise.all(
         <ArrowLink href="#reels" class="text-white">Watch me host</ArrowLink>
       </div>
     </HelixRibbonHero>
+    <!-- Without JavaScript the scroll story can't run: show the headline, the lead and the CTA as a plain hero. -->
+    <noscript>
+      <style>
+        .hrh-root { height: auto !important; }
+        .hrh-stage { position: static !important; height: auto !important; padding: 112px var(--space-4) var(--space-12); }
+        .hrh-view, .hrh-scene { position: static !important; width: auto !important; height: auto !important; visibility: visible !important; }
+        .hrh-line { position: static !important; white-space: normal !important; font-size: clamp(2.75rem, 9vw, 5.5rem); }
+        .hrh-foot { position: static !important; padding: var(--space-6) 0 0 !important; }
+        .hrh-fade { visibility: visible !important; }
+        .hrh-port, .hrh-count, .hrh-grid, .hrh-group, .hrh-hint { display: none !important; }
+      </style>
+    </noscript>
   </div>
 
   <!-- 2 · Trust strip -->
