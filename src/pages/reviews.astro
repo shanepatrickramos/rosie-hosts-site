@@ -1,0 +1,200 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import TestimonialCard from '@/components/ui/TestimonialCard.astro';
+import FilterChips from '@/components/ui/FilterChips.astro';
+import Stars from '@/components/ui/Stars.astro';
+import Play from '@lucide/astro/icons/play';
+import { site, eventTypeMeta, type EventType } from '@/lib/site';
+import { businessSchema, reviewSchemas } from '@/lib/seo';
+
+import videoPoster from '@/assets/photos/rosie-laughing.jpg';
+
+const crumbs = [{ name: 'Reviews', path: '/reviews' }];
+
+const reviews = (await getCollection('testimonials')).sort((a, b) => a.data.order - b.data.order).map((t) => t.data);
+
+// Rating + schema come ONLY from real reviews (placeholder: false). No fake numbers, ever.
+const realReviews = reviews.filter((r) => !r.placeholder);
+const rating = realReviews.length
+  ? {
+      ratingValue: Math.round((realReviews.reduce((a, r) => a + r.rating, 0) / realReviews.length) * 10) / 10,
+      reviewCount: realReviews.length,
+    }
+  : undefined;
+
+const types = Object.keys(eventTypeMeta) as EventType[];
+const counts = {
+  all: reviews.length,
+  ...Object.fromEntries(types.map((t) => [t, reviews.filter((r) => r.eventType === t).length])),
+} as Record<EventType | 'all', number>;
+
+/** Featured video testimonial. Leave src empty until the clip is ready: the poster opens as a still. */
+const video = {
+  src: undefined as string | undefined, // {{TODO: video testimonial .mp4 or embed URL}}
+  kind: 'video' as 'video' | 'embed',
+  who: '{{TODO: client names}}',
+  event: 'Wedding · {{TODO: venue}}',
+};
+const posterLarge = await getImage({ src: videoPoster, width: Math.min(1280, videoPoster.width), format: 'webp' });
+
+// TODO(content): swap for Rosie's Google review link ({{TODO: Google review link}}) once her
+// Business Profile is live. Facebook reviews are the stand-in until then.
+const reviewUrl = `${site.facebook}/reviews`;
+---
+<BaseLayout
+  title="Reviews · Wedding and debut host in Cavite, Tagaytay and Manila | Rosie Hosts"
+  description="What couples, debutantes, celebrants and HR teams say about Rose Gallo, the bubbly Taglish events host for weddings, debuts, birthdays and corporate nights in the Philippines."
+  og="reviews"
+  breadcrumbs={crumbs}
+  jsonLd={[businessSchema(rating), ...reviewSchemas(realReviews)]}
+>
+  <PageHero label="Kind words" title="Don't take my word. Take" accent="theirs." crumbs={crumbs}>
+    <p>Couples, debutantes, birthday celebrants and HR teams, in their own words. Read a few, then let's talk about your date.</p>
+    <Fragment slot="actions">
+      <StickerButton href="/book" track="cta_check_date" data-track-location="reviews_hero">Check my date</StickerButton>
+      <ArrowLink href="#leave-review">Leave a review</ArrowLink>
+    </Fragment>
+  </PageHero>
+
+  <!-- Featured video + rating -->
+  <section data-ground="white" class="section-y" aria-labelledby="video-title">
+    <div class="wrap grid gap-8 lg:grid-cols-[3fr_2fr] lg:items-stretch lg:gap-12">
+      <div class="flex flex-col gap-6">
+        <SectionHeading id="video-title" label="Video review" title="Hear it from" accent="them." />
+        <button
+          type="button"
+          class="video-slot group relative isolate block w-full overflow-hidden rounded-lg bg-berry-ink text-left"
+          data-lb-type={video.src ? video.kind : 'image'}
+          data-lb-src={video.src ?? posterLarge.src}
+          data-lb-poster={posterLarge.src}
+          data-lb-alt="Rosie laughing beside white drapes and warm lamps at a wedding reception"
+          data-lb-caption={`${video.who} · ${video.event}`}
+        >
+          <Picture
+            src={videoPoster}
+            alt=""
+            formats={['avif', 'webp']}
+            widths={[480, 720, 960].filter((w) => w <= videoPoster.width)}
+            sizes="(min-width: 64rem) 44rem, 100vw"
+            loading="lazy"
+            class="video-img absolute inset-0 h-full w-full object-cover"
+            style="object-position:center 30%"
+          />
+          <span class="photo-fade"></span>
+          <span class="absolute inset-x-4 bottom-4 flex items-end gap-4 md:inset-x-6 md:bottom-6">
+            <span class="video-play grid size-16 flex-none place-items-center rounded-pill bg-rosie-rose text-white">
+              <Play size={24} aria-hidden="true" class="fill-current" />
+            </span>
+            <span class="flex min-w-0 flex-col items-start gap-1">
+              <span class="pill">{video.event}</span>
+              <span class="font-display text-card-title text-white"><span class="sr-only">Play video review from </span>{video.who}</span>
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <aside class="card flex flex-col gap-6 p-6 md:p-8" aria-labelledby="rating-title">
+        <h2 id="rating-title" class="label">Average rating</h2>
+        {rating ? (
+          <div class="flex flex-col gap-2">
+            <p class="font-display text-big-headline text-berry-ink">
+              {rating.ratingValue.toFixed(1)}<span class="text-subhead text-soft"> / 5</span>
+            </p>
+            <Stars rating={rating.ratingValue} size={24} />
+            <p class="text-base text-soft">From {rating.reviewCount} {rating.reviewCount === 1 ? 'review' : 'reviews'} by real clients.</p>
+          </div>
+        ) : (
+          <div class="flex flex-col gap-2">
+            <p class="font-display text-headline text-berry-ink">{'{{TODO: average rating}}'}</p>
+            <p class="text-base text-soft">From {'{{TODO: number of reviews}}'} reviews on Facebook and Google. Every one from a real client, never a sample.</p>
+          </div>
+        )}
+        <ul class="flex flex-col gap-3 border-t border-champagne-200 pt-6 text-base text-body">
+          <li class="flex gap-3"><span class="dot" aria-hidden="true"></span>On time, every program, every cue.</li>
+          <li class="flex gap-3"><span class="dot" aria-hidden="true"></span>Titos, titas and kids all in on the games.</li>
+          <li class="flex gap-3"><span class="dot" aria-hidden="true"></span>English, Tagalog or Taglish, whatever your crowd speaks.</li>
+        </ul>
+        <ArrowLink href={reviewUrl} class="mt-auto">Read them on Facebook</ArrowLink>
+      </aside>
+    </div>
+  </section>
+
+  <!-- All reviews, filterable -->
+  <section data-ground="champagne" class="pb-12 md:pb-16" aria-labelledby="all-title">
+    <div class="wrap pt-12 pb-6 md:pt-16">
+      <SectionHeading id="all-title" label="Reviews by event" title="Every kind of" accent="party.">
+        <p>Pick your event and read what people like you said after the last song.</p>
+      </SectionHeading>
+    </div>
+    <FilterChips target="#review-grid" noun="review" counts={counts} sticky label="Filter reviews by event type" />
+    <div class="wrap pt-6 md:pt-8">
+      <ul id="review-grid" class="review-grid grid gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+        {reviews.map((r) => (
+          <li data-type={r.eventType}>
+            <TestimonialCard quote={r.quote} name={r.name} event={r.eventLabel} rating={r.rating} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Leave a review (rose ground: headline + one button, no body copy) -->
+  <section id="leave-review" data-ground="rose" class="section-y" aria-labelledby="leave-title">
+    <div class="wrap flex flex-col items-center gap-8 text-center">
+      <h2 id="leave-title" class="max-w-[40rem] text-headline">Hosted a #RosieHosts event? Leave a <em class="accent">review.</em></h2>
+      <StickerButton href={reviewUrl} variant="white" size="lg" target="_blank" rel="noopener">Leave a review</StickerButton>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .video-slot {
+    aspect-ratio: 4 / 5;
+  }
+  @media (width >= 40rem) {
+    .video-slot {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  .video-img {
+    transition: scale 500ms var(--ease-out-soft);
+  }
+  .video-slot:hover .video-img,
+  .video-slot:focus-visible .video-img {
+    scale: 1.04;
+  }
+  .video-play {
+    box-shadow: var(--sticker-edge-on-dark);
+    transition: scale 220ms var(--ease-pop), rotate 220ms var(--ease-pop);
+  }
+  .video-slot:hover .video-play,
+  .video-slot:focus-visible .video-play {
+    scale: 1.08;
+    rotate: var(--sticker-tilt);
+  }
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 10px;
+    border-radius: var(--radius-pill);
+    background: var(--rosie-rose);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .review-grid > li:not([hidden]) {
+      animation: card-in 320ms var(--ease-out-soft);
+    }
+    @keyframes card-in {
+      from {
+        opacity: 0;
+        translate: 0 8px;
+      }
+    }
+  }
+</style>
