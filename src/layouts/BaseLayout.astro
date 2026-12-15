@@ -7,6 +7,8 @@ import MobileMenu from '@/components/layout/MobileMenu.astro';
 import StickyCta from '@/components/layout/StickyCta.astro';
 import Footer from '@/components/layout/Footer.astro';
 import tokens from '@/styles/tokens.json';
+import { site } from '@/lib/site';
+import { breadcrumbSchema, type Crumb } from '@/lib/seo';
 
 interface Props {
   title: string;
@@ -18,10 +20,25 @@ interface Props {
   overlayHeader?: boolean;
   /** booking page: no header pill, no sticky bar */
   bookingPage?: boolean;
+  /**
+   * Open Graph image key: one of the generated cards in src/pages/og/[page].png.ts
+   * ('home', 'events', 'weddings', 'debuts', 'birthdays', 'corporate', 'packages', 'gallery',
+   * 'about', 'reviews', 'faq', 'book'). Defaults to 'home'.
+   */
+  og?: string;
+  /** JSON-LD objects for this page (see src/lib/seo.ts). */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Breadcrumb trail for BreadcrumbList schema. Home is added automatically. */
+  breadcrumbs?: Crumb[];
 }
-const { title, description, noindex = false, signOffCta = true, overlayHeader = false, bookingPage = false } = Astro.props;
+const { title, description, noindex = false, signOffCta = true, overlayHeader = false, bookingPage = false, og = 'home', jsonLd, breadcrumbs } = Astro.props;
 const themeColor = tokens.color.tokens.find((t) => t.name === 'champagne')?.value;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(`/og/${og}.png`, Astro.site);
+const schemas = [
+  ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []),
+  ...(breadcrumbs?.length ? [breadcrumbSchema(breadcrumbs, Astro.site!)] : []),
+];
 ---
 <!doctype html>
 <html lang="en-PH">
@@ -32,6 +49,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content={themeColor} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${site.name} by ${site.person}`} />
+    <meta property="og:locale" content="en_PH" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.hashtag}: ${title}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

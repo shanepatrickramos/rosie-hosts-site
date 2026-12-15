@@ -29,3 +29,12 @@ export const site = {
     { value: '{{TODO}}', label: 'Venues and counting' },
   ],
 } as const;
+
+/** Event types, shared by content, the booking form (?event=) and filters. */
+export const eventTypeMeta = {
+  wedding: { label: 'Wedding', plural: 'Weddings', slug: 'weddings' },
+  debut: { label: 'Debut', plural: 'Debuts', slug: 'debuts' },
+  birthday: { label: 'Birthday', plural: 'Birthdays', slug: 'birthdays' },
+  corporate: { label: 'Corporate', plural: 'Corporate', slug: 'corporate' },
+} as const;
+export type EventType = keyof typeof eventTypeMeta;

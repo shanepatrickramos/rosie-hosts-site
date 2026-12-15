@@ -12,6 +12,7 @@ import StepList from '@/components/ui/StepList.astro';
 import TestimonialCarousel from '@/components/ui/TestimonialCarousel.astro';
 import Instagram from '@/components/icons/Instagram.astro';
 import { site } from '@/lib/site';
+import { businessSchema, personSchema, reviewSchemas } from '@/lib/seo';
 
 import heroPhoto from '@/assets/photos/rosie-on-the-mic.jpg';
 import meetPhoto from '@/assets/photos/rosie-laughing.jpg';
@@ -21,6 +22,10 @@ const events = (await getCollection('events')).sort(byOrder);
 const reels = (await getCollection('reels', (r) => r.data.featured)).sort(byOrder).slice(0, 6);
 const packages = (await getCollection('packages')).sort(byOrder);
 const testimonials = (await getCollection('testimonials', (t) => t.data.featured)).sort(byOrder);
+const realReviews = (await getCollection('testimonials', (t) => !t.data.placeholder)).map((t) => t.data);
+const rating = realReviews.length
+  ? { ratingValue: Math.round((realReviews.reduce((a, r) => a + r.rating, 0) / realReviews.length) * 10) / 10, reviewCount: realReviews.length }
+  : undefined;
 const wall = await Promise.all(
   (await getCollection('gallery', (g) => g.data.wall)).sort(byOrder).slice(0, 6).map(async (g) => ({
     ...g.data,
@@ -33,6 +38,8 @@ const wall = await Promise.all(
   title="Rosie Hosts · Wedding, debut and events host in the Philippines"
   description="I'm Rose Gallo, a bubbly Taglish emcee for weddings, debuts, birthdays and corporate events in Metro Manila, Cavite, Tagaytay and beyond. Check if your date is free."
   overlayHeader
+  og="home"
+  jsonLd={[businessSchema(rating), personSchema(), ...reviewSchemas(realReviews.slice(0, 5))]}
 >
   <!-- 1 · Hero -->
   <section class="hero relative isolate overflow-hidden" data-ground="ink" aria-labelledby="hero-title">
