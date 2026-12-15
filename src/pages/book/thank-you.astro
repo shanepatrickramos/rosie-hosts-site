@@ -1,0 +1,112 @@
+---
+/**
+ * /book/thank-you (noindex): where a sent inquiry lands. A sticker that pops into place
+ * (no confetti), what happens next, reels to binge while waiting, and the socials.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import StepList from '@/components/ui/StepList.astro';
+import ReelCard from '@/components/ui/ReelCard.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import Instagram from '@/components/icons/Instagram.astro';
+import Facebook from '@/components/icons/Facebook.astro';
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import Check from '@lucide/astro/icons/check';
+import { site } from '@/lib/site';
+
+const reels = (await getCollection('reels')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+---
+<BaseLayout
+  title="Salamat! Your inquiry is in · Rosie Hosts"
+  description="Thanks for checking your date with Rosie Hosts. I reply within 24 hours."
+  noindex
+  bookingPage
+  og="book"
+>
+  <!-- 1 · The landing -->
+  <section data-ground="champagne" class="section-y border-b border-champagne-200" aria-labelledby="thanks-title">
+    <div class="wrap flex flex-col items-center gap-6 text-center">
+      <p class="got-it inline-flex items-center gap-2 rounded-pill bg-rosie-rose px-6 py-3 font-display text-subhead font-bold text-white">
+        <Check size={28} aria-hidden="true" />Got it!
+      </p>
+      <h1 id="thanks-title" class="max-w-[48rem] text-big-headline">Salamat! Your date is in my <em class="accent">inbox.</em></h1>
+      <p class="max-w-prose text-lead text-body">
+        I'm checking my calendar now. Expect a message from me within 24 hours, on the channel you picked. Keep your phone close, ha?
+      </p>
+      <p class="text-base text-soft">Didn't mean to send it yet, or forgot something? Just tell me when I reply.</p>
+    </div>
+  </section>
+
+  <!-- 2 · Next steps -->
+  <section data-ground="white" class="section-y" aria-labelledby="next-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <SectionHeading id="next-title" label="What happens next" title="Here's the" accent="plan." />
+      <StepList
+        steps={[
+          { title: 'I reply within 24 hours', text: "Usually sooner. I'll tell you straight if the mic is free on your date." },
+          { title: 'Quick call', text: 'A short chat about your crowd, your program and your must-haves. No pressure, promise.' },
+          { title: 'A deposit locks your date', text: 'Your date is officially yours once the {{TODO: deposit amount or %}} deposit is in. Then I start on your script.' },
+        ]}
+      />
+    </div>
+  </section>
+
+  <!-- 3 · Reels while you wait -->
+  <section data-ground="ink" class="section-y" aria-labelledby="reels-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <SectionHeading id="reels-title" label="While you wait" title="Watch me" accent="host.">
+          <p>Get a feel for the energy your guests are in for. Tap a reel, sound on.</p>
+        </SectionHeading>
+        <ArrowLink href="/gallery#reels" class="flex-none">More reels</ArrowLink>
+      </div>
+      <ul class="reels-row -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0">
+        {reels.map((r) => (
+          <li class="w-[62%] flex-none snap-start sm:w-[40%] md:w-auto">
+            <ReelCard poster={r.data.poster} posterAlt={r.data.posterAlt} title={r.data.title} label={r.data.label} src={r.data.src} kind={r.data.kind} position={r.data.posterPosition} group="thanks-reels" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 · Socials + Messenger -->
+  <section data-ground="champagne" class="section-y" aria-labelledby="social-title">
+    <div class="wrap flex flex-col items-center gap-6 text-center">
+      <SectionHeading id="social-title" label="Stay in touch" title="Can't wait? Neither" accent="can I." align="center">
+        <p>Say hi on Messenger, or follow along for behind-the-scenes from my latest gigs.</p>
+      </SectionHeading>
+      <StickerButton href={site.messenger} target="_blank" rel="noopener" track="messenger_click" data-track-location="thank-you">
+        <MessageCircle slot="icon" size={20} aria-hidden="true" />Message me on Messenger
+      </StickerButton>
+      <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2">
+        <li>
+          <a href={site.instagram} target="_blank" rel="noopener" class="link-arrow"><Instagram size={20} />Instagram {site.handle}</a>
+        </li>
+        <li>
+          <a href={site.facebook} target="_blank" rel="noopener" class="link-arrow"><Facebook size={20} />Facebook {site.handle}</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .got-it {
+    rotate: var(--sticker-tilt);
+    box-shadow: var(--sticker-edge);
+    animation: sticker-land 650ms var(--ease-pop) 150ms both;
+  }
+  @keyframes sticker-land {
+    0% { opacity: 0; scale: 1.6; rotate: 14deg; box-shadow: 0 0 0 transparent; }
+    60% { opacity: 1; scale: 0.94; rotate: -6deg; box-shadow: 0 0 0 transparent; }
+    100% { opacity: 1; scale: 1; rotate: var(--sticker-tilt); box-shadow: var(--sticker-edge); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .got-it { animation: none; }
+  }
+  .reels-row { scrollbar-width: none; }
+  .reels-row::-webkit-scrollbar { display: none; }
+</style>

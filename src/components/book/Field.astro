@@ -1,0 +1,29 @@
+---
+/**
+ * One form field: label (+ "Optional" tag), hint, the control (default slot) and an error line.
+ * Id convention the form script relies on: control `f-{name}`, hint `hint-{name}`, error `err-{name}`.
+ */
+import CircleAlert from '@lucide/astro/icons/circle-exclamation-point';
+
+interface Props {
+  name: string;
+  label: string;
+  hint?: string;
+  optional?: boolean;
+  class?: string;
+  /** shown only when a condition is met (JS), always shown without JS */
+  when?: string;
+}
+const { name, label, hint, optional = false, class: cls, when } = Astro.props;
+---
+<div class:list={['field flex flex-col gap-2', cls]} data-field={name} data-when={when}>
+  <label for={`f-${name}`} class="field-label">
+    {label}
+    {optional && <span class="field-optional">Optional</span>}
+  </label>
+  {hint && <p id={`hint-${name}`} class="field-hint">{hint}</p>}
+  <slot />
+  <p id={`err-${name}`} class="field-error" data-error={name} hidden>
+    <CircleAlert size={18} aria-hidden="true" class="flex-none" /><span data-error-text></span>
+  </p>
+</div>
