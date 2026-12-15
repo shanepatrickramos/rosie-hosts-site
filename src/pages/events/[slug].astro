@@ -204,7 +204,7 @@ const jsonLd = [
       <div class="wrap flex flex-col gap-8 md:gap-12">
         <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <SectionHeading id="words-title" label="04 · Kind words" title="Don't just take" accent="my word." />
-          <ArrowLink href="/reviews" class="flex-none">Read them all</ArrowLink>
+          <ArrowLink href="/reviews" class="flex-none self-start md:self-auto">Read them all</ArrowLink>
         </div>
         <ul class="grid gap-3 md:grid-cols-2 md:gap-6">
           {testimonials.map((t, i) => (
@@ -259,41 +259,40 @@ const jsonLd = [
 </BaseLayout>
 
 <style>
-  /* Hero: same evening-stage treatment as home. Phones: full-bleed photo, copy on the bottom fade. */
-  .ev-hero {
-    min-height: max(40rem, 100svh);
-    display: flex;
-    align-items: flex-end;
-  }
+  /* Hero. Phones: photo on top, copy below the faces on the dark fade.
+     Desktop: the evening stage like home, photo bleeding off the right edge. */
   .ev-hero-photo {
-    position: absolute;
-    inset: 0;
+    position: relative;
     z-index: -1;
+    height: min(36rem, 75svh);
   }
   .ev-hero-fade {
     position: absolute;
     inset: 0;
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--berry-ink) 50%, transparent) 0%,
-      transparent 18%,
-      transparent 30%,
-      color-mix(in srgb, var(--berry-ink) 82%, transparent) 55%,
-      var(--berry-ink) 85%
+      color-mix(in srgb, var(--berry-ink) 55%, transparent) 0%,
+      transparent 20%,
+      transparent 55%,
+      color-mix(in srgb, var(--berry-ink) 80%, transparent) 80%,
+      var(--berry-ink) 100%
     );
   }
   .ev-hero-copy {
-    padding-top: 112px;
+    margin-top: calc(-1 * var(--space-16));
     padding-bottom: var(--space-12);
   }
   @media (width >= 64rem) {
     .ev-hero {
-      min-height: min(56rem, max(40rem, 100svh));
+      display: flex;
       align-items: center;
+      min-height: min(56rem, max(40rem, 100svh));
     }
     .ev-hero-photo {
-      left: auto;
+      position: absolute;
+      inset: 0 0 0 auto;
       width: 50%;
+      height: auto;
     }
     .ev-hero-fade {
       background:
@@ -301,6 +300,7 @@ const jsonLd = [
         linear-gradient(180deg, color-mix(in srgb, var(--berry-ink) 50%, transparent) 0%, transparent 20%, transparent 70%, color-mix(in srgb, var(--berry-ink) 70%, transparent) 100%);
     }
     .ev-hero-copy {
+      margin-top: 0;
       padding-block: 120px var(--space-16);
     }
   }
@@ -319,17 +319,20 @@ const jsonLd = [
   .flow {
     --dot: 16px;
     --rail: 7px; /* centre of the dot */
-    position: relative;
+    --py: var(--space-3);
+    --dot-top: 2px;
     display: flex;
     flex-direction: column;
   }
-  .flow::before {
+  /* Dashed cue line from each dot down to the next one (none after the last). */
+  .flow-item:not(:last-child)::after {
     content: '';
     position: absolute;
-    top: var(--space-2);
-    bottom: var(--space-2);
     left: var(--rail);
+    top: calc(var(--py) + var(--dot-top) + var(--dot) / 2);
+    bottom: calc(-1 * (var(--py) + var(--dot-top) + var(--dot) / 2));
     border-left: 2px dashed color-mix(in srgb, var(--rose-300) 60%, transparent);
+    z-index: -1;
   }
   .flow-item {
     position: relative;
@@ -337,11 +340,12 @@ const jsonLd = [
     grid-template-columns: var(--dot) 1fr;
     column-gap: var(--space-4);
     row-gap: var(--space-1);
-    padding-block: var(--space-3);
+    padding-block: var(--py);
   }
+  .flow { isolation: isolate; }
   .flow-dot {
     grid-row: 1 / span 2;
-    margin-top: 2px;
+    margin-top: var(--dot-top);
     width: var(--dot);
     height: var(--dot);
     border-radius: var(--radius-pill);
@@ -362,11 +366,12 @@ const jsonLd = [
   @media (width >= 48rem) {
     .flow {
       --rail: calc(7rem + var(--space-6) + 7px);
+      --py: var(--space-4);
+      --dot-top: 4px;
     }
     .flow-item {
       grid-template-columns: 7rem var(--dot) 1fr;
       column-gap: var(--space-6);
-      padding-block: var(--space-4);
       border-bottom: 1px solid var(--g-line);
     }
     .flow-item:last-child {
@@ -382,7 +387,6 @@ const jsonLd = [
     .flow-dot {
       grid-column: 2;
       grid-row: 1;
-      margin-top: 4px;
     }
     .flow-body {
       grid-column: 3;

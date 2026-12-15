@@ -95,6 +95,10 @@ const gallery = defineCollection({
       /** show on the home page #RosieHosts wall */
       wall: z.boolean().default(false),
       credit: z.string().optional(), // "@guesthandle"
+      /** gallery crop shape (tablet up; phones get a taller crop) */
+      ratio: z.enum(['1/1', '4/5', '3/4', '2/3']).optional(),
+      /** CSS object-position: which part of the photo stays in view */
+      position: z.string().default('center 30%'),
     }),
 });
 

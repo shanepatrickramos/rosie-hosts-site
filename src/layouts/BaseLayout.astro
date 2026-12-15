@@ -82,6 +82,14 @@ const schemas = [
     <Lightbox />
     <script>
       import { track, type TrackEvent } from '@/lib/track';
+      import { UTM_KEYS } from '@/lib/inquiry';
+
+      // Keep the landing page's UTMs for the session so they reach the /book form.
+      try {
+        const params = new URLSearchParams(location.search);
+        const utm = Object.fromEntries(UTM_KEYS.flatMap((k) => (params.get(k) ? [[k, params.get(k)!.slice(0, 120)]] : [])));
+        if (Object.keys(utm).length) sessionStorage.setItem('rh-utm', JSON.stringify(utm));
+      } catch { /* storage blocked: fine */ }
 
       // Reveal on scroll (CSS does the motion; reduced-motion users never get the hidden state).
       const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');

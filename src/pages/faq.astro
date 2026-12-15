@@ -77,7 +77,7 @@ const jsonLd = faqSchema(faqs.map((f) => ({ question: f.data.question, answer: a
         ))}
 
         <!-- Still curious? -->
-        <section class="card curious grid overflow-hidden md:grid-cols-[2fr_3fr]" aria-labelledby="curious-title">
+        <section data-sticky-end class="card curious grid overflow-hidden md:grid-cols-[2fr_3fr]" aria-labelledby="curious-title">
           <div class="curious-photo bg-champagne-200">
             <Picture
               src={curiousPhoto}

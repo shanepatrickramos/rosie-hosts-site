@@ -60,6 +60,10 @@ export const ogCards = {
     label: 'Book Rosie',
     headline: [{ text: 'Got a date?' }, { text: "Let's lock", ink: true, br: true }, { text: 'it in.' }],
   },
+  privacy: {
+    label: 'Privacy',
+    headline: [{ text: 'Your details,' }, { text: 'kept safe', ink: true, br: true }, { text: 'with me.' }],
+  },
 } satisfies Record<string, OgCard>;
 
 export type OgKey = keyof typeof ogCards;

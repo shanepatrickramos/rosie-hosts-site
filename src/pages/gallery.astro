@@ -16,32 +16,14 @@ import { site, eventTypeMeta, type EventType } from '@/lib/site';
 const crumbs = [{ name: 'Gallery', path: '/gallery' }];
 const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
 
-/**
- * Masonry crops per entry: ratio (tablet up), optional phone ratio, and object-position.
- * TODO(shared): move these into the gallery schema (`ratio`, `position`) so Rosie can set them
- * in each Markdown file. Entries not listed here fall back to the cycle below.
- */
-const crops: Record<string, { ratio: string; position: string }> = {
-  'first-dance': { ratio: '4/5', position: 'center 28%' },
-  'eighteen-roses': { ratio: '3/4', position: 'center 32%' },
-  launch: { ratio: '2/3', position: 'center 20%' },
-  sixtieth: { ratio: '1/1', position: 'center 30%' },
-  'grand-entrance': { ratio: '4/5', position: 'center 36%' },
-  raffle: { ratio: '1/1', position: 'center 22%' },
-  toasts: { ratio: '3/4', position: 'center 34%' },
-  cotillion: { ratio: '2/3', position: 'center 40%' },
-  'eighteen-candles': { ratio: '1/1', position: 'center 34%' },
-  'party-games': { ratio: '4/5', position: 'center 30%' },
-  'cake-moment': { ratio: '2/3', position: 'center 50%' },
-  'town-hall': { ratio: '1/1', position: 'center 66%' },
-};
+/** Crops come from each gallery Markdown file (`ratio`, `position`); entries without a ratio cycle through these. */
 const cycle = ['4/5', '1/1', '3/4', '2/3'];
 /** Phone columns are narrow, so every crop gets taller there: the caption stays on the fade, under the face. */
 const phoneRatio: Record<string, string> = { '1/1': '3/4', '4/5': '2/3', '3/4': '3/4', '2/3': '3/5' };
 
 const photos = await Promise.all(
   (await getCollection('gallery')).sort(byOrder).map(async (g, i) => {
-    const crop = crops[g.id] ?? { ratio: cycle[i % cycle.length], position: 'center 30%' };
+    const crop = { ratio: g.data.ratio ?? cycle[i % cycle.length], position: g.data.position };
     return {
       id: g.id,
       ...g.data,
