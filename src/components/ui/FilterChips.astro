@@ -1,0 +1,236 @@
+---
+/**
+ * Filter chips: a row of pill toggle buttons (All, Weddings, Debuts, Birthdays, Corporate)
+ * that show/hide every `[data-type]` element inside the container(s) matched by `target`.
+ *
+ * - aria-pressed toggles, 44px targets, native buttons (Tab + Enter/Space).
+ * - URL-synced: ?type=debut (history.replaceState), and read on load so /gallery?type=debut works.
+ * - The result is announced in an aria-live region: "Showing 3 debut photos".
+ * - Several containers can be filtered at once. Each may carry its own noun with
+ *   `data-filter-noun="reel" data-filter-noun-plural="reels"`; the `noun` props are the fallback.
+ *   "Showing 3 debut photos and 1 debut reel."
+ * - Hidden items get the `hidden` attribute, so the Lightbox skips them in its group.
+ * - Without JS the chips are hidden (nothing to filter, everything shows).
+ * - `sticky` pins the row under the fixed header while its parent section scrolls.
+ *   Place it OUTSIDE a .wrap: it renders its own full-width band and inner .wrap.
+ */
+import { eventTypeMeta, type EventType } from '@/lib/site';
+
+interface Props {
+  /** CSS selector for the container(s) whose `[data-type]` children are filtered. */
+  target: string;
+  /** singular noun for the announcement, e.g. "photo" */
+  noun?: string;
+  /** plural noun, defaults to noun + "s" */
+  nounPlural?: string;
+  /** query-string key (default "type") */
+  param?: string;
+  /** accessible name for the button group */
+  label?: string;
+  /** item counts per type ('all' included), rendered as badges; a type with 0 is left out */
+  counts?: Partial<Record<EventType | 'all', number>>;
+  sticky?: boolean;
+  /** ground for the band behind the chips (matches the section) */
+  ground?: 'champagne' | 'white';
+  class?: string;
+}
+const {
+  target,
+  noun = 'item',
+  nounPlural,
+  param = 'type',
+  label = 'Filter by event type',
+  counts,
+  sticky = false,
+  ground = 'champagne',
+  class: cls,
+} = Astro.props;
+
+const options = [
+  { value: 'all', label: 'All' },
+  ...(Object.keys(eventTypeMeta) as EventType[]).map((t) => ({ value: t, label: eventTypeMeta[t].plural })),
+].filter((o) => !counts || (counts[o.value as EventType | 'all'] ?? 0) > 0 || o.value === 'all');
+
+// singular labels for the announcement ("debut", "corporate")
+const typeLabels = Object.fromEntries(
+  (Object.keys(eventTypeMeta) as EventType[]).map((t) => [t, eventTypeMeta[t].label.toLowerCase()]),
+);
+---
+<div
+  class:list={['filter-chips', sticky && 'filter-chips-sticky', cls]}
+  data-ground={ground}
+  data-filter-chips
+  data-target={target}
+  data-param={param}
+  data-noun={noun}
+  data-noun-plural={nounPlural ?? `${noun}s`}
+  data-type-labels={JSON.stringify(typeLabels)}
+>
+  <div class={sticky ? 'wrap' : undefined}>
+    <div class="chips-row" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button type="button" class="chip" data-value={o.value} aria-pressed={o.value === 'all' ? 'true' : 'false'}>
+          <span>{o.label}</span>
+          {counts && (
+            <span class="chip-count" aria-hidden="true">{counts[o.value as EventType | 'all'] ?? 0}</span>
+          )}
+        </button>
+      ))}
+    </div>
+    <p class="sr-only" aria-live="polite" aria-atomic="true" data-filter-status></p>
+  </div>
+</div>
+
+<style>
+  /* Nothing to filter without JS: everything shows, so hide the chips. */
+  :global(html:not(.js)) .filter-chips {
+    display: none;
+  }
+  .filter-chips-sticky {
+    position: sticky;
+    top: 64px; /* fixed header height */
+    z-index: 30; /* under the header (50) and the sticky CTA (40) */
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--g-line);
+  }
+  @media (width >= 64rem) {
+    .filter-chips-sticky {
+      top: 72px;
+    }
+  }
+  /* Phones: one swipeable row. Tablet up: the row wraps. */
+  .chips-row {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* room for the focus ring + the hard edge inside the scroller */
+    padding: var(--space-1);
+    margin: calc(-1 * var(--space-1));
+    scroll-padding-inline: var(--space-4);
+  }
+  .chips-row::-webkit-scrollbar {
+    display: none;
+  }
+  @media (width >= 40rem) {
+    .chips-row {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
+  .chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--champagne-300);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--berry-ink);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--champagne-300);
+    transition:
+      background-color 150ms,
+      color 150ms,
+      border-color 150ms,
+      translate 150ms var(--ease-out-soft);
+  }
+  .chip:hover {
+    border-color: var(--rose-300);
+    translate: 0 -2px;
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--rose-600);
+    outline-offset: 2px;
+    border-radius: var(--radius-pill);
+  }
+  .chip-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--rose-50);
+    color: var(--rose-700);
+    font-size: var(--text-small);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--rose-600);
+    border-color: var(--rose-600);
+    color: var(--white);
+    box-shadow: 0 2px 0 var(--rose-800);
+  }
+  .chip[aria-pressed='true'] .chip-count {
+    background: var(--white);
+    color: var(--rose-600);
+  }
+</style>
+
+<script>
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+  document.querySelectorAll<HTMLElement>('[data-filter-chips]').forEach((root) => {
+    const { target = '', param = 'type', noun = 'item', nounPlural = 'items' } = root.dataset;
+    const typeLabels: Record<string, string> = JSON.parse(root.dataset.typeLabels ?? '{}');
+    const containers = Array.from(document.querySelectorAll<HTMLElement>(target));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.chip'));
+    const status = root.querySelector<HTMLElement>('[data-filter-status]');
+    const values = new Set(chips.map((c) => c.dataset.value));
+    if (!containers.length || !chips.length) return;
+
+    const apply = (value: string, opts: { announce?: boolean; sync?: boolean } = {}) => {
+      if (!values.has(value)) value = 'all';
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.value === value)));
+
+      const parts: string[] = [];
+      containers.forEach((container) => {
+        let shown = 0;
+        container.querySelectorAll<HTMLElement>('[data-type]').forEach((item) => {
+          const show = value === 'all' || item.dataset.type === value;
+          item.hidden = !show;
+          if (show) shown++;
+        });
+        const one = container.dataset.filterNoun ?? noun;
+        const many = container.dataset.filterNounPlural ?? (container.dataset.filterNoun ? `${one}s` : nounPlural);
+        const prefix = value === 'all' ? '' : `${typeLabels[value] ?? value} `;
+        parts.push(plural(shown, `${prefix}${one}`, `${prefix}${many}`));
+      });
+
+      if (opts.sync) {
+        const url = new URL(location.href);
+        if (value === 'all') url.searchParams.delete(param);
+        else url.searchParams.set(param, value);
+        history.replaceState(history.state, '', url);
+      }
+      if (opts.announce && status) {
+        status.textContent = `Showing ${parts.join(' and ')}.`;
+      }
+      root.dispatchEvent(new CustomEvent('filterchange', { bubbles: true, detail: { value } }));
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (chip.getAttribute('aria-pressed') === 'true') return;
+        apply(chip.dataset.value ?? 'all', { announce: true, sync: true });
+        // If the filtered list now starts above the fold, bring its top back into view.
+        const first = containers[0];
+        const header = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 64;
+        const bar = root.classList.contains('filter-chips-sticky') ? root.offsetHeight : 0;
+        const top = first.getBoundingClientRect().top;
+        const offset = header + bar + 16;
+        if (top < offset) window.scrollTo({ top: window.scrollY + top - offset });
+      });
+    });
+
+    // Deep links: /gallery?type=debut
+    const initial = new URLSearchParams(location.search).get(param);
+    if (initial && values.has(initial)) apply(initial);
+  });
+</script>
