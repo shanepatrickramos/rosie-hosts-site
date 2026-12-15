@@ -14,6 +14,7 @@ import Instagram from '@/components/icons/Instagram.astro';
 import { site } from '@/lib/site';
 import { businessSchema, personSchema, reviewSchemas } from '@/lib/seo';
 
+import HelixRibbonHero from '@/components/ui/helix-ribbon-hero';
 import heroPhoto from '@/assets/photos/rosie-on-the-mic.jpg';
 import meetPhoto from '@/assets/photos/rosie-laughing.jpg';
 
@@ -33,6 +34,16 @@ const wall = await Promise.all(
     full: await getImage({ src: g.data.image, width: Math.min(1280, g.data.image.width), format: 'webp' }),
   })),
 );
+
+/** Hero ribbon: up to 12 gallery photos, cropped 3:2. The first six also fill the hero's closing grid. */
+const heroPortrait = await getImage({ src: heroPhoto, width: 480, height: 600, fit: 'cover', position: 'top', format: 'webp' });
+const ribbon = await Promise.all(
+  (await getCollection('gallery')).sort(byOrder).slice(0, 12).map(async (g) => ({
+    src: (await getImage({ src: g.data.image, width: 720, height: 480, fit: 'cover', position: 'top', format: 'webp' })).src,
+    title: g.data.heroTitle ?? g.id.replace(/-/g, ' '),
+    alt: g.data.alt,
+  })),
+);
 ---
 <BaseLayout
   title="Rosie Hosts · Wedding, debut and events host Philippines"
@@ -41,34 +52,45 @@ const wall = await Promise.all(
   og="home"
   jsonLd={[businessSchema(rating), personSchema(), ...reviewSchemas(realReviews.slice(0, 5))]}
 >
-  <!-- 1 · Hero -->
-  <section class="hero relative isolate overflow-hidden" data-ground="ink" aria-labelledby="hero-title">
-    <div class="hero-photo">
-      <Picture
-        src={heroPhoto}
-        alt="Rosie on stage, mic and cue cards in hand, smiling at the crowd in front of gold drapes"
-        formats={['avif', 'webp']}
-        widths={[400, 640, 853]}
-        sizes="(min-width: 64rem) 50vw, 100vw"
-        loading="eager"
-        fetchpriority="high"
-        class="h-full w-full object-cover"
-        style="object-position:center 18%"
-      />
-      <div class="hero-fade"></div>
-    </div>
-    <div class="wrap hero-copy relative" data-ground="photo">
-      <div class="flex max-w-[36rem] flex-col items-start gap-4">
-        <p class="pill tilt">Now booking · {site.bookingYear}</p>
-        <h1 id="hero-title" class="text-big-headline">Got a date? I've got <em class="accent">the mic.</em></h1>
-        <p class="text-lead text-champagne">I'm Rosie, your host for weddings, debuts, birthdays and corporate nights. I keep the room laughing and the program right on cue.</p>
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
-          <StickerButton href="/book/" size="lg" track="cta_check_date" data-track-location="hero">Check my date</StickerButton>
-          <ArrowLink href="#reels" class="text-white">Watch me host</ArrowLink>
-        </div>
+  <!-- 1 · Hero: the scroll story (React island, see src/components/ui/helix-ribbon-hero.tsx).
+       The headline splits, a ribbon of gallery photos spins past, then six land in a grid.
+       Photos and captions come from src/content/gallery; the CTA sits in the `actions` slot. -->
+  <div data-ground="ink">
+    <HelixRibbonHero
+      client:load
+      screens={3}
+      greeting="Got a date?"
+      name="I've got"
+      accent="the mic."
+      portrait={heroPortrait.src}
+      portraitAlt="Rosie on stage, mic and cue cards in hand, smiling at the crowd in front of gold drapes"
+      projects={ribbon}
+      count={`Now booking · ${site.bookingYear}`}
+      bio="I'm Rosie, your host for weddings, debuts, birthdays and corporate nights. I keep the room laughing and the program right on cue."
+      scrollHint="Scroll for the highlights"
+      showNav={false}
+      topInset={72}
+      bottomInset={72}
+      background="var(--berry-ink)"
+      foreground="var(--white)"
+      accentColor="var(--rosie-rose)"
+      placeholder="var(--rose-900)"
+      headlineFont="Fredoka, 'Fredoka Fallback', system-ui, sans-serif"
+      headlineWeight={700}
+      accentFont="'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif"
+      accentStyle="italic"
+      accentWeight={400}
+      bodyFont="'Bricolage Grotesque', 'Bricolage Fallback', system-ui, sans-serif"
+      uppercase={false}
+      lineGap={0.42}
+      fontHref={null}
+    >
+      <div slot="actions" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <StickerButton href="/book/" size="lg" track="cta_check_date" data-track-location="hero">Check my date</StickerButton>
+        <ArrowLink href="#reels" class="text-white">Watch me host</ArrowLink>
       </div>
-    </div>
-  </section>
+    </HelixRibbonHero>
+  </div>
 
   <!-- 2 · Trust strip -->
   <section data-ground="white" class="border-b border-champagne-200" aria-label="Rosie in numbers">
@@ -240,52 +262,6 @@ const wall = await Promise.all(
 </BaseLayout>
 
 <style>
-  /* Hero — phones: full-bleed portrait photo, copy on the bottom fade.
-     Desktop: the evening stage, photo bleeding off the right edge. */
-  .hero {
-    min-height: max(40rem, 100svh);
-    display: flex;
-    align-items: flex-end;
-  }
-  .hero-photo {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-  }
-  .hero-fade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--berry-ink) 50%, transparent) 0%,
-      transparent 18%,
-      transparent 38%,
-      color-mix(in srgb, var(--berry-ink) 80%, transparent) 62%,
-      var(--berry-ink) 92%
-    );
-  }
-  .hero-copy {
-    padding-top: 112px;
-    padding-bottom: var(--space-12);
-  }
-  @media (width >= 64rem) {
-    .hero {
-      min-height: min(56rem, max(40rem, 100svh));
-      align-items: center;
-    }
-    .hero-photo {
-      left: auto;
-      width: 50%;
-    }
-    .hero-fade {
-      background:
-        linear-gradient(90deg, var(--berry-ink) 0%, transparent 32%),
-        linear-gradient(180deg, color-mix(in srgb, var(--berry-ink) 50%, transparent) 0%, transparent 20%, transparent 70%, color-mix(in srgb, var(--berry-ink) 70%, transparent) 100%);
-    }
-    .hero-copy {
-      padding-block: 120px var(--space-16);
-    }
-  }
   /* keep the first card on the 16px gutter when it snaps (px-4 alone is ignored by snap) */
   .reels-row { scrollbar-width: none; scroll-padding-inline: var(--space-4); }
   @media (min-width: 768px) {

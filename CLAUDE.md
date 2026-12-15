@@ -5,7 +5,7 @@ Goal: turn mobile visitors from IG/FB into "Check my date" inquiries. Built in p
 
 ## Stack and layout
 
-- Astro 5 + TypeScript + Tailwind CSS v4 (`@tailwindcss/vite`), Vercel adapter, `@lucide/astro` icons. No React: islands are vanilla.
+- Astro 5 + TypeScript + Tailwind CSS v4 (`@tailwindcss/vite`), Vercel adapter, `@lucide/astro` icons. Islands are vanilla, with one exception: the home hero is a React island (`src/components/ui/helix-ribbon-hero.tsx`, via `@astrojs/react@4`). `components.json` + `src/lib/utils.ts` give the shadcn layout (`@/components/ui`). Keep React to `.tsx` files in that folder.
 - `Rosie Hosts/` is the brand kit (source of truth, read-only). `src/styles/tokens.css` is copied from it and is the only file with raw hex.
 - `src/styles/global.css`: Tailwind `@theme` mapped to the tokens (default scales are cleared), grounds, `.btn`, `.pill`, `.label`, `.accent`, `.card`.
 - `src/components/ui/*`: LabelPill, StickerButton, ArrowLink, SectionHeading, PhotoCard, ReelCard, EventCard, TestimonialCard, PackageCard, StepList, Accordion, Lightbox, Logo, ProfileMark.

@@ -102,6 +102,8 @@ const gallery = defineCollection({
       ratio: z.enum(['1/1', '4/5', '3/4', '2/3']).optional(),
       /** CSS object-position: which part of the photo stays in view */
       position: z.string().default('center 30%'),
+      /** short caption under the photo in the home hero's closing grid (default: the file name) */
+      heroTitle: z.string().optional(),
     }),
 });
 
