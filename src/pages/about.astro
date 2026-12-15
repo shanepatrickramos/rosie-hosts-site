@@ -109,9 +109,9 @@ const bts = await Promise.all(
       <SectionHeading id="traits-title" label="02 · Personality" title="Three words, one" accent="Rosie.">
         <p>If you remember nothing else about me, remember these.</p>
       </SectionHeading>
-      <ul class="grid gap-3 md:grid-cols-3 md:gap-6">
+      <ul class="grid gap-3 lg:grid-cols-3 lg:gap-6">
         {traits.map((t, i) => (
-          <li class="card flex flex-col gap-3 p-6 md:p-8" data-reveal style={`--reveal-i:${i}`}>
+          <li class="trait card flex flex-col gap-3 p-6 md:p-8" data-reveal style={`--reveal-i:${i}`}>
             <span class="label">0{i + 1}</span>
             <h3 class="trait-word font-display font-bold text-rosie-rose">{t.word}</h3>
             <p class="font-medium text-berry-ink">{t.line}</p>
@@ -235,8 +235,9 @@ const bts = await Promise.all(
 </BaseLayout>
 
 <style>
+  .trait { container-type: inline-size; }
   .trait-word {
-    font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    font-size: clamp(2rem, 16cqi, 3.5rem);
     line-height: 1;
   }
   .matter-item + .matter-item {

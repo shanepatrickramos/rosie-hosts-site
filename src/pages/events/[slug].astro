@@ -1,0 +1,391 @@
+---
+/**
+ * Event page template: /events/weddings, /events/debuts, /events/birthdays, /events/corporate.
+ * Everything page-specific lives in src/content/events/<slug>.md (see the page fields in content.config.ts).
+ * Order: hero → what I do → sample program → reel → kind words → package → FAQ → closing CTA.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import ReelCard from '@/components/ui/ReelCard.astro';
+import TestimonialCard from '@/components/ui/TestimonialCard.astro';
+import PackageCard from '@/components/ui/PackageCard.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import { site, eventTypeMeta } from '@/lib/site';
+import { serviceSchema, faqSchema } from '@/lib/seo';
+
+import photoMic from '@/assets/photos/rosie-on-the-mic.jpg';
+import photoLaughing from '@/assets/photos/rosie-laughing.jpg';
+import photoSmiling from '@/assets/photos/rosie-smiling.jpg';
+
+export const getStaticPaths = (async () => {
+  const events = await getCollection('events');
+  return events.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+interface Props { entry: CollectionEntry<'events'> }
+const { entry } = Astro.props;
+const e = entry.data;
+const meta = eventTypeMeta[e.type];
+const path = `/events/${entry.id}`;
+const bookHref = `/book?event=${e.type}`;
+const crumbs = [
+  { name: 'Events', path: '/events' },
+  { name: e.title, path },
+];
+
+/** Per-type words the template needs that aren't worth a content field. */
+const words = {
+  wedding: { noun: 'wedding', reelPitch: 'Watch how I bring the couple in. The lights drop, the music hits and the whole room is on its feet before the first dance.' },
+  debut: { noun: 'debut', reelPitch: 'Cotillion, roses, candles and a lot of happy tears. This is what a debut feels like when the program flows and the debutante actually gets to enjoy it.' },
+  birthday: { noun: 'birthday', reelPitch: 'Game time, Rosie style. Kids, titos and the celebrant all on their feet, and somehow everybody wants another round.' },
+  corporate: { noun: 'corporate event', reelPitch: 'A launch night on a tight run of show. Every cue on time, every exec introduced right, and a crowd that stayed for the raffle.' },
+}[e.type];
+
+// Referenced content (each may be missing while Rosie is still filling things in).
+const reel = e.reel ? await getEntry(e.reel) : undefined;
+const pkg = e.package ? await getEntry(e.package) : undefined;
+
+// Two kind words for this event type, topped up from other types if needed.
+const allTestimonials = (await getCollection('testimonials')).sort((a, b) => a.data.order - b.data.order);
+const ownWords = allTestimonials.filter((t) => t.data.eventType === e.type);
+const testimonials = [...ownWords, ...allTestimonials.filter((t) => t.data.eventType !== e.type)].slice(0, 2);
+
+const faqs = (await getCollection('faqs', (f) => f.data.events.includes(e.type))).sort((a, b) => a.data.order - b.data.order);
+const faqItems = faqs.map((f) => ({ q: f.data.question, a: f.rendered?.html ?? '' }));
+
+// A second photo for the "what I do" column, different from the hero when possible.
+const sidePhoto = [photoSmiling, photoLaughing, photoMic].find((p) => p.src !== e.image.src) ?? photoSmiling;
+const sideAlt = {
+  [photoSmiling.src]: 'Rosie smiling warmly beside white florals, ready for the program to start',
+  [photoLaughing.src]: 'Rosie laughing with guests under warm reception lights',
+  [photoMic.src]: 'Rosie on stage with her mic and cue cards, mid-program',
+}[sidePhoto.src];
+
+const title = e.seoTitle ?? `${meta.label} host in the Philippines | ${site.name}`;
+const description = e.seoDescription ?? e.promise;
+const jsonLd = [
+  serviceSchema({ name: `${meta.label} hosting by ${site.person}`, serviceType: `${meta.label} host`, description, path }),
+  ...(faqItems.length ? [faqSchema(faqItems.map((f) => ({ question: f.q, answer: f.a })))] : []),
+];
+---
+<BaseLayout title={title} description={description} overlayHeader og={entry.id} breadcrumbs={crumbs} jsonLd={jsonLd}>
+  <!-- 1 · Hero -->
+  <section class="ev-hero relative isolate overflow-hidden" data-ground="ink" aria-labelledby="ev-title">
+    <div class="ev-hero-photo">
+      <Picture
+        src={e.image}
+        alt={e.imageAlt}
+        formats={['avif', 'webp']}
+        widths={[400, 640, 853].filter((w) => w <= e.image.width)}
+        sizes="(min-width: 64rem) 50vw, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="h-full w-full object-cover"
+        style={`object-position:${e.imagePosition}`}
+      />
+      <div class="ev-hero-fade"></div>
+    </div>
+    <div class="wrap ev-hero-copy relative" data-ground="photo">
+      <div class="flex max-w-[38rem] flex-col items-start gap-4">
+        <Breadcrumbs crumbs={crumbs} />
+        {e.heroLabel && <p class="pill tilt">{e.heroLabel}</p>}
+        <h1 id="ev-title" class="text-big-headline">
+          {e.headline ?? `${meta.plural}, hosted by`}{' '}<em class="accent">{e.headlineAccent ?? 'Rosie.'}</em>
+        </h1>
+        {e.intro && <p class="text-lead text-champagne">{e.intro}</p>}
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
+          <StickerButton href={bookHref} size="lg" track="cta_check_date" data-track-location={`event_hero_${e.type}`}>Check my date</StickerButton>
+          {reel && <ArrowLink href="#reel" class="text-white">Watch me host</ArrowLink>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · What I do -->
+  {e.whatIDo.length > 0 && (
+    <section data-ground="champagne" class="section-y" aria-labelledby="do-title">
+      <div class="wrap grid gap-8 md:gap-12 lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start">
+        <div class="flex flex-col gap-8 lg:sticky lg:top-24">
+          <SectionHeading id="do-title" label="01 · What I do" title="What I do at your" accent={`${words.noun}.`}>
+            <p>Hosting is more than holding a mic. Here's what you get when I'm on yours.</p>
+          </SectionHeading>
+          <div class="relative hidden w-full max-w-[22rem] lg:block">
+            <div class="overflow-hidden rounded-lg bg-champagne-200" style="aspect-ratio:4/5">
+              <Picture
+                src={sidePhoto}
+                alt={sideAlt ?? ''}
+                formats={['avif', 'webp']}
+                widths={[360, 540, 720]}
+                sizes="22rem"
+                loading="lazy"
+                class="h-full w-full object-cover"
+                style="object-position:center 25%"
+              />
+            </div>
+            <p class="do-sticker tilt absolute -bottom-4 right-4 rounded-pill bg-rosie-rose px-6 py-3 font-display text-card-title font-bold text-white">Your host, {site.hashtag}</p>
+          </div>
+        </div>
+        <ul class="do-grid grid gap-3 sm:grid-cols-2 md:gap-6">
+          {e.whatIDo.map((item, i) => (
+            <li class="card flex flex-col gap-3 p-6" data-reveal style={`--reveal-i:${i % 2}`}>
+              <span class="do-num grid h-8 w-12 place-items-center rounded-pill bg-rose-100 font-display text-base font-bold text-rose-700" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="text-card-title">{item.title}</h3>
+              <p class="text-base text-soft">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- 3 · Sample program -->
+  {e.timeline.length > 0 && (
+    <section data-ground="ink" class="section-y" aria-labelledby="flow-title">
+      <div class="wrap grid gap-8 md:gap-12 lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
+        <div class="flex flex-col items-start gap-6 lg:sticky lg:top-24">
+          <SectionHeading id="flow-title" label="02 · Sample program" title="Your night, cue by" accent="cue.">
+            <p>Here's how a typical {words.noun} program runs with me on the mic. It's a sample: yours gets built around your crowd, your venue and your must-haves.</p>
+          </SectionHeading>
+          <p class="pill pill-ink border border-(--g-line)">Sample flow · times vary</p>
+        </div>
+        <ol class="flow" aria-label={`Sample ${words.noun} program`}>
+          {e.timeline.map((step, i) => (
+            <li class="flow-item" data-reveal style={`--reveal-i:${i % 3}`}>
+              <span class="flow-dot" aria-hidden="true"></span>
+              <span class="flow-time label">{step.time}</span>
+              <div class="flow-body flex flex-col gap-1">
+                <h3 class="text-card-title">{step.title}</h3>
+                {step.text && <p class="text-base text-(--g-soft)">{step.text}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <!-- 4 · Featured reel -->
+  {reel && (
+    <section id="reel" data-ground="white" class="section-y" aria-labelledby="reel-title">
+      <div class="wrap grid items-center gap-8 md:grid-cols-[minmax(0,18rem)_1fr] md:gap-12 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-16">
+        <div class="reel-wrap relative mx-auto w-full max-w-[18rem] md:order-none md:max-w-none">
+          <ReelCard
+            poster={reel.data.poster}
+            posterAlt={reel.data.posterAlt}
+            title={reel.data.title}
+            label={reel.data.label}
+            src={reel.data.src}
+            kind={reel.data.kind}
+            position={reel.data.posterPosition}
+            group={`event-${entry.id}`}
+          />
+        </div>
+        <div class="flex flex-col items-start gap-6">
+          <SectionHeading id="reel-title" label="03 · Watch me host" title="Sound on. This is" accent="the vibe.">
+            <p>{words.reelPitch}</p>
+          </SectionHeading>
+          <p class="text-base text-soft">Tap the reel to play. Nothing loads until you do, so it's easy on your data.</p>
+          <ArrowLink href="/gallery#reels">More reels</ArrowLink>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 5 · Kind words -->
+  {testimonials.length > 0 && (
+    <section data-ground="champagne" class="section-y" aria-labelledby="words-title">
+      <div class="wrap flex flex-col gap-8 md:gap-12">
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <SectionHeading id="words-title" label="04 · Kind words" title="Don't just take" accent="my word." />
+          <ArrowLink href="/reviews" class="flex-none">Read them all</ArrowLink>
+        </div>
+        <ul class="grid gap-3 md:grid-cols-2 md:gap-6">
+          {testimonials.map((t, i) => (
+            <li data-reveal style={`--reveal-i:${i}`}>
+              <TestimonialCard quote={t.data.quote} name={t.data.name} event={t.data.eventLabel} rating={t.data.rating} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- 6 · Matching package -->
+  {pkg && (
+    <section data-ground="white" class="section-y" aria-labelledby="pkg-title">
+      <div class="wrap grid items-center gap-12 md:grid-cols-2 lg:gap-16">
+        <div class="flex flex-col items-start gap-6">
+          <SectionHeading id="pkg-title" label="05 · The package" title="The one I'd pick for" accent="you.">
+            <p>For most {meta.plural.toLowerCase() === 'corporate' ? 'corporate events' : meta.plural.toLowerCase()}, <strong class="font-semibold text-berry-ink">{pkg.data.name}</strong> covers everything you need. Want more, or a little less? Every package can be tweaked on our call.</p>
+          </SectionHeading>
+          <ArrowLink href="/packages">See all packages</ArrowLink>
+        </div>
+        <div class="mx-auto w-full max-w-[26rem] md:mx-0 md:justify-self-end">
+          <PackageCard {...pkg.data} href={`${bookHref}&package=${pkg.id}`} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 7 · FAQ -->
+  {faqItems.length > 0 && (
+    <section data-ground="champagne" class="section-y" aria-labelledby="faq-title">
+      <div class="wrap grid gap-8 md:gap-12 lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start">
+        <div class="flex flex-col items-start gap-6">
+          <SectionHeading id="faq-title" label="06 · FAQ" title="Good to" accent="know.">
+            <p>The questions I get asked most about {words.noun === 'corporate event' ? 'corporate events' : `${words.noun}s`}.</p>
+          </SectionHeading>
+          <ArrowLink href="/faq">All questions</ArrowLink>
+        </div>
+        <Accordion items={faqItems} name={`faq-${entry.id}`} />
+      </div>
+    </section>
+  )}
+
+  <!-- 8 · Closing CTA (rose: headline + one button only) -->
+  <section data-ground="rose" class="section-y" aria-labelledby="close-title">
+    <div class="wrap flex flex-col items-center gap-8 text-center">
+      <h2 id="close-title" class="max-w-[40rem] text-headline">Got a {words.noun} date? Let's <em class="accent">lock it in.</em></h2>
+      <StickerButton href={bookHref} variant="white" size="lg" track="cta_check_date" data-track-location={`event_close_${e.type}`}>Check my date</StickerButton>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero: same evening-stage treatment as home. Phones: full-bleed photo, copy on the bottom fade. */
+  .ev-hero {
+    min-height: max(40rem, 100svh);
+    display: flex;
+    align-items: flex-end;
+  }
+  .ev-hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .ev-hero-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--berry-ink) 50%, transparent) 0%,
+      transparent 18%,
+      transparent 30%,
+      color-mix(in srgb, var(--berry-ink) 82%, transparent) 55%,
+      var(--berry-ink) 85%
+    );
+  }
+  .ev-hero-copy {
+    padding-top: 112px;
+    padding-bottom: var(--space-12);
+  }
+  @media (width >= 64rem) {
+    .ev-hero {
+      min-height: min(56rem, max(40rem, 100svh));
+      align-items: center;
+    }
+    .ev-hero-photo {
+      left: auto;
+      width: 50%;
+    }
+    .ev-hero-fade {
+      background:
+        linear-gradient(90deg, var(--berry-ink) 0%, transparent 32%),
+        linear-gradient(180deg, color-mix(in srgb, var(--berry-ink) 50%, transparent) 0%, transparent 20%, transparent 70%, color-mix(in srgb, var(--berry-ink) 70%, transparent) 100%);
+    }
+    .ev-hero-copy {
+      padding-block: 120px var(--space-16);
+    }
+  }
+
+  .do-sticker {
+    box-shadow: var(--sticker-edge);
+  }
+  /* An odd last card spans the row so the grid never ends on a hole. */
+  @media (width >= 40rem) {
+    .do-grid > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Sample program: a vertical cue line with rose dots. */
+  .flow {
+    --dot: 16px;
+    --rail: 7px; /* centre of the dot */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .flow::before {
+    content: '';
+    position: absolute;
+    top: var(--space-2);
+    bottom: var(--space-2);
+    left: var(--rail);
+    border-left: 2px dashed color-mix(in srgb, var(--rose-300) 60%, transparent);
+  }
+  .flow-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--dot) 1fr;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+    padding-block: var(--space-3);
+  }
+  .flow-dot {
+    grid-row: 1 / span 2;
+    margin-top: 2px;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: var(--radius-pill);
+    background: var(--rosie-rose);
+    box-shadow: 0 0 0 4px var(--berry-ink);
+  }
+  .flow-time {
+    grid-column: 2;
+    color: var(--rose-200);
+  }
+  .flow-body {
+    grid-column: 2;
+  }
+  .flow-item:first-child .flow-dot,
+  .flow-item:last-child .flow-dot {
+    background: var(--champagne);
+  }
+  @media (width >= 48rem) {
+    .flow {
+      --rail: calc(7rem + var(--space-6) + 7px);
+    }
+    .flow-item {
+      grid-template-columns: 7rem var(--dot) 1fr;
+      column-gap: var(--space-6);
+      padding-block: var(--space-4);
+      border-bottom: 1px solid var(--g-line);
+    }
+    .flow-item:last-child {
+      border-bottom: 0;
+    }
+    .flow-time {
+      grid-column: 1;
+      grid-row: 1;
+      text-align: right;
+      padding-top: 2px;
+      font-size: var(--text-small);
+    }
+    .flow-dot {
+      grid-column: 2;
+      grid-row: 1;
+      margin-top: 4px;
+    }
+    .flow-body {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+</style>
