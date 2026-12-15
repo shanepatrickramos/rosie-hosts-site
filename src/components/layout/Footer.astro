@@ -17,7 +17,7 @@ const year = new Date().getFullYear();
         {site.nav.map((item) => (
           <li><a href={item.href} class="footer-link">{item.label}</a></li>
         ))}
-        <li><a href="/book" class="footer-link">Check my date</a></li>
+        <li><a href="/book/" class="footer-link">Check my date</a></li>
       </ul>
     </nav>
     <div>
@@ -42,7 +42,7 @@ const year = new Date().getFullYear();
     <div class="wrap flex flex-col gap-6 py-8 text-small text-muted-on-ink sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-col gap-1">
         <p>© {year} Rosie Hosts by Rose Gallo. {site.hashtag} {site.handle}</p>
-        <p><a href="/privacy" class="footer-link inline-flex">Privacy</a></p>
+        <p><a href="/privacy/" class="footer-link inline-flex">Privacy</a></p>
       </div>
       <!-- every page ends on the sticker -->
       <a href="/" class="block self-start rounded-pill p-2 sm:self-auto" aria-label="Rosie Hosts home"><Logo ground="dark" width={128} /></a>

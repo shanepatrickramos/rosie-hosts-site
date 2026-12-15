@@ -14,12 +14,12 @@ export const site = {
   email: '{{TODO: email}}',
   phone: '{{TODO: mobile number}}',
   nav: [
-    { href: '/events', label: 'Events' },
-    { href: '/packages', label: 'Packages' },
-    { href: '/gallery', label: 'Gallery' },
-    { href: '/about', label: 'About' },
-    { href: '/reviews', label: 'Reviews' },
-    { href: '/faq', label: 'FAQ' },
+    { href: '/events/', label: 'Events' },
+    { href: '/packages/', label: 'Packages' },
+    { href: '/gallery/', label: 'Gallery' },
+    { href: '/about/', label: 'About' },
+    { href: '/reviews/', label: 'Reviews' },
+    { href: '/faq/', label: 'FAQ' },
   ],
   // {{TODO: confirm every number in the trust strip}}
   stats: [

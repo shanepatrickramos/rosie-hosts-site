@@ -5,7 +5,7 @@ tagline: "The full #RosieHosts night, games and all."
 hours: "{{TODO: hours}} of hosting"
 priceFrom: "₱{{TODO}}"
 variant: featured
-badge: Most booked
+badge: "{{TODO: confirm Most booked}}"
 inclusions:
   - Everything in Essentials
   - Games picked for your guests, with prize cues

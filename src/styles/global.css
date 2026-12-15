@@ -3,7 +3,7 @@
 
 /* --------------------------------------------------------------------------
    Fonts — self-hosted from the brand kit (public/fonts), swap, preloaded in
-   BaseLayout (Fredoka + Bricolage). Instrument Serif is italic-only on the site.
+   BaseLayout (Fredoka, Bricolage, Instrument Serif Italic). Instrument Serif is italic-only on the site.
    -------------------------------------------------------------------------- */
 @font-face {
   font-family: "Fredoka";
@@ -43,6 +43,15 @@
   descent-override: 26%;
   line-gap-override: 0%;
 }
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Georgia Italic"), local("Georgia-Italic"), local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  font-style: italic;
+  size-adjust: 88%;
+  ascent-override: 103%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
 
 /* --------------------------------------------------------------------------
    Tailwind theme — every default scale is cleared, then rebuilt from the kit.
@@ -64,7 +73,7 @@
   /* Families (kit: --font-display / --font-sans / --font-serif) */
   --font-display: Fredoka, "Fredoka Fallback", "Bricolage Grotesque", system-ui, sans-serif;
   --font-sans: "Bricolage Grotesque", "Bricolage Fallback", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
 
   /* Radii (kit: 6 / 12 / 16 / pill) */
   --radius-sm: 6px;
@@ -240,6 +249,10 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     scroll-padding-top: 96px;
+  }
+  /* Phones: keep focused/scrolled-to elements clear of the fixed sticky CTA bar (md:hidden). */
+  @media (width < 48rem) {
+    html { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   }
   body {
     min-height: 100dvh;

@@ -60,7 +60,7 @@ const reels = (await getCollection('reels')).sort((a, b) => a.data.order - b.dat
         <SectionHeading id="reels-title" label="While you wait" title="Watch me" accent="host.">
           <p>Get a feel for the energy your guests are in for. Tap a reel, sound on.</p>
         </SectionHeading>
-        <ArrowLink href="/gallery#reels" class="flex-none">More reels</ArrowLink>
+        <ArrowLink href="/gallery/#reels" class="flex-none">More reels</ArrowLink>
       </div>
       <ul class="reels-row -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0">
         {reels.map((r) => (
@@ -79,14 +79,14 @@ const reels = (await getCollection('reels')).sort((a, b) => a.data.order - b.dat
         <p>Say hi on Messenger, or follow along for behind-the-scenes from my latest gigs.</p>
       </SectionHeading>
       <StickerButton href={site.messenger} target="_blank" rel="noopener" track="messenger_click" data-track-location="thank-you">
-        <MessageCircle slot="icon" size={20} aria-hidden="true" />Message me on Messenger
+        <MessageCircle slot="icon" size={20} aria-hidden="true" />Message me on Messenger<span class="sr-only"> (opens in a new tab)</span>
       </StickerButton>
       <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2">
         <li>
-          <a href={site.instagram} target="_blank" rel="noopener" class="link-arrow"><Instagram size={20} />Instagram {site.handle}</a>
+          <a href={site.instagram} target="_blank" rel="noopener" class="link-arrow"><Instagram size={20} aria-hidden="true" />Instagram {site.handle}<span class="sr-only"> (opens in a new tab)</span></a>
         </li>
         <li>
-          <a href={site.facebook} target="_blank" rel="noopener" class="link-arrow"><Facebook size={20} />Facebook {site.handle}</a>
+          <a href={site.facebook} target="_blank" rel="noopener" class="link-arrow"><Facebook size={20} aria-hidden="true" />Facebook {site.handle}<span class="sr-only"> (opens in a new tab)</span></a>
         </li>
       </ul>
     </div>
@@ -107,6 +107,10 @@ const reels = (await getCollection('reels')).sort((a, b) => a.data.order - b.dat
   @media (prefers-reduced-motion: reduce) {
     .got-it { animation: none; }
   }
-  .reels-row { scrollbar-width: none; }
+  /* keep the first card on the 16px gutter when it snaps (px-4 alone is ignored by snap) */
+  .reels-row { scrollbar-width: none; scroll-padding-inline: var(--space-4); }
+  @media (min-width: 768px) {
+    .reels-row { scroll-padding-inline: 0; }
+  }
   .reels-row::-webkit-scrollbar { display: none; }
 </style>

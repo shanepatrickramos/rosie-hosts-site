@@ -20,7 +20,7 @@ export interface CompareRow {
 export const compareRows: CompareRow[] = [
   {
     feature: 'Pre-event call',
-    note: 'We plan your program, crowd and must-haves.',
+    note: 'You and I plan your program around your crowd and must-haves.',
     values: { essentials: true, signature: true, vip: 'Plus check-ins as needed' },
   },
   {

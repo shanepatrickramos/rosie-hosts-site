@@ -7,7 +7,15 @@ import { site } from './site';
 export interface Crumb { name: string; path: string }
 
 const SITE = () => import.meta.env.SITE ?? 'https://rosiehosts.com';
-const abs = (path: string) => new URL(path, SITE()).toString();
+/**
+ * Page URLs use the trailing-slash form (what canonical, og:url and the sitemap emit), so JSON-LD
+ * never points at a non-canonical duplicate. Files (/og/home.png) and #fragments are left alone.
+ */
+export const withSlash = (path: string) =>
+  path.replace(/^([^?#]*?)(\/?)([?#].*)?$/, (_m, p: string, _s: string, rest = '') =>
+    (/\.[a-z0-9]+$/i.test(p) ? p : `${p}/`) + rest,
+  );
+const abs = (path: string, base: string | URL = SITE()) => new URL(withSlash(path), base).toString();
 
 export const ids = {
   business: () => abs('/#business'),
@@ -71,17 +79,29 @@ export function serviceSchema(opts: { name: string; serviceType: string; descrip
   };
 }
 
-/** FAQPage from question/answer pairs. `answer` may contain HTML. */
-export function faqSchema(items: { question: string; answer: string }[]) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: items.map((i) => ({
-      '@type': 'Question',
-      name: i.question,
-      acceptedAnswer: { '@type': 'Answer', text: i.answer },
-    })),
-  };
+/** True when copy still holds an unconfirmed `{{TODO...}}` placeholder (never publish those as facts). */
+export const hasTodo = (s: string) => s.includes('{{TODO');
+
+/**
+ * FAQPage from question/answer pairs. `answer` may contain HTML.
+ * Items whose question or answer still holds a {{TODO}} are left out, because search and AI answer
+ * engines quote this markup. Returns a list: one FAQPage, or none when nothing is publishable
+ * (so a page never ships an empty mainEntity). Spread it into `jsonLd`.
+ */
+export function faqSchema(items: { question: string; answer: string }[]): Record<string, unknown>[] {
+  const ready = items.filter((i) => !hasTodo(i.question) && !hasTodo(i.answer));
+  if (!ready.length) return [];
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: ready.map((i) => ({
+        '@type': 'Question',
+        name: i.question,
+        acceptedAnswer: { '@type': 'Answer', text: i.answer },
+      })),
+    },
+  ];
 }
 
 /** Real reviews only. */
@@ -105,7 +125,7 @@ export function breadcrumbSchema(crumbs: Crumb[], base: URL) {
       '@type': 'ListItem',
       position: i + 1,
       name: c.name,
-      item: new URL(c.path, base).toString(),
+      item: abs(c.path, base),
     })),
   };
 }

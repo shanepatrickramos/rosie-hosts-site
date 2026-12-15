@@ -33,7 +33,7 @@ const { entry } = Astro.props;
 const e = entry.data;
 const meta = eventTypeMeta[e.type];
 const path = `/events/${entry.id}`;
-const bookHref = `/book?event=${e.type}`;
+const bookHref = `/book/?event=${e.type}`;
 const crumbs = [
   { name: 'Events', path: '/events' },
   { name: e.title, path },
@@ -71,8 +71,8 @@ const sideAlt = {
 const title = e.seoTitle ?? `${meta.label} host in the Philippines | ${site.name}`;
 const description = e.seoDescription ?? e.promise;
 const jsonLd = [
-  serviceSchema({ name: `${meta.label} hosting by ${site.person}`, serviceType: `${meta.label} host`, description, path }),
-  ...(faqItems.length ? [faqSchema(faqItems.map((f) => ({ question: f.q, answer: f.a })))] : []),
+  serviceSchema({ name: `${meta.label} hosting by ${site.person}`, serviceType: `${meta.label} host`, description: e.promise, path }), // promise, not the meta description (which ends on a CTA)
+  ...faqSchema(faqItems.map((f) => ({ question: f.q, answer: f.a }))), // drops {{TODO}} items; [] when none left
 ];
 ---
 <BaseLayout title={title} description={description} overlayHeader og={entry.id} breadcrumbs={crumbs} jsonLd={jsonLd}>
@@ -112,7 +112,7 @@ const jsonLd = [
   {e.whatIDo.length > 0 && (
     <section data-ground="champagne" class="section-y" aria-labelledby="do-title">
       <div class="wrap grid gap-8 md:gap-12 lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start">
-        <div class="flex flex-col gap-8 lg:sticky lg:top-24">
+        <div class="flex flex-col gap-8 lg:sticky lg:top-[96px]">
           <SectionHeading id="do-title" label="01 · What I do" title="What I do at your" accent={`${words.noun}.`}>
             <p>Hosting is more than holding a mic. Here's what you get when I'm on yours.</p>
           </SectionHeading>
@@ -149,7 +149,7 @@ const jsonLd = [
   {e.timeline.length > 0 && (
     <section data-ground="ink" class="section-y" aria-labelledby="flow-title">
       <div class="wrap grid gap-8 md:gap-12 lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
-        <div class="flex flex-col items-start gap-6 lg:sticky lg:top-24">
+        <div class="flex flex-col items-start gap-6 lg:sticky lg:top-[96px]">
           <SectionHeading id="flow-title" label="02 · Sample program" title="Your night, cue by" accent="cue.">
             <p>Here's how a typical {words.noun} program runs with me on the mic. It's a sample: yours gets built around your crowd, your venue and your must-haves.</p>
           </SectionHeading>
@@ -192,7 +192,7 @@ const jsonLd = [
             <p>{words.reelPitch}</p>
           </SectionHeading>
           <p class="text-base text-soft">Tap the reel to play. Nothing loads until you do, so it's easy on your data.</p>
-          <ArrowLink href="/gallery#reels">More reels</ArrowLink>
+          <ArrowLink href="/gallery/#reels">More reels</ArrowLink>
         </div>
       </div>
     </section>
@@ -204,12 +204,12 @@ const jsonLd = [
       <div class="wrap flex flex-col gap-8 md:gap-12">
         <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <SectionHeading id="words-title" label="04 · Kind words" title="Don't just take" accent="my word." />
-          <ArrowLink href="/reviews" class="flex-none self-start md:self-auto">Read them all</ArrowLink>
+          <ArrowLink href="/reviews/" class="flex-none self-start md:self-auto">Read them all</ArrowLink>
         </div>
         <ul class="grid gap-3 md:grid-cols-2 md:gap-6">
           {testimonials.map((t, i) => (
             <li data-reveal style={`--reveal-i:${i}`}>
-              <TestimonialCard quote={t.data.quote} name={t.data.name} event={t.data.eventLabel} rating={t.data.rating} />
+              <TestimonialCard quote={t.data.quote} name={t.data.name} event={t.data.eventLabel} rating={t.data.rating} placeholder={t.data.placeholder} />
             </li>
           ))}
         </ul>
@@ -225,7 +225,7 @@ const jsonLd = [
           <SectionHeading id="pkg-title" label="05 · The package" title="The one I'd pick for" accent="you.">
             <p>For most {meta.plural.toLowerCase() === 'corporate' ? 'corporate events' : meta.plural.toLowerCase()}, <strong class="font-semibold text-berry-ink">{pkg.data.name}</strong> covers everything you need. Want more, or a little less? Every package can be tweaked on our call.</p>
           </SectionHeading>
-          <ArrowLink href="/packages">See all packages</ArrowLink>
+          <ArrowLink href="/packages/">See packages</ArrowLink>
         </div>
         <div class="mx-auto w-full max-w-[26rem] md:mx-0 md:justify-self-end">
           <PackageCard {...pkg.data} href={`${bookHref}&package=${pkg.id}`} />
@@ -242,7 +242,7 @@ const jsonLd = [
           <SectionHeading id="faq-title" label="06 · FAQ" title="Good to" accent="know.">
             <p>The questions I get asked most about {words.noun === 'corporate event' ? 'corporate events' : `${words.noun}s`}.</p>
           </SectionHeading>
-          <ArrowLink href="/faq">All questions</ArrowLink>
+          <ArrowLink href="/faq/">All questions</ArrowLink>
         </div>
         <Accordion items={faqItems} name={`faq-${entry.id}`} />
       </div>
@@ -252,7 +252,7 @@ const jsonLd = [
   <!-- 8 · Closing CTA (rose: headline + one button only) -->
   <section data-ground="rose" class="section-y" aria-labelledby="close-title">
     <div class="wrap flex flex-col items-center gap-8 text-center">
-      <h2 id="close-title" class="max-w-[40rem] text-headline">Got a {words.noun} date? Let's <em class="accent">lock it in.</em></h2>
+      <h2 id="close-title" class="max-w-[40rem] text-headline">Got a {words.noun} date? Let's lock it <em class="accent">in.</em></h2>
       <StickerButton href={bookHref} variant="white" size="lg" track="cta_check_date" data-track-location={`event_close_${e.type}`}>Check my date</StickerButton>
     </div>
   </section>

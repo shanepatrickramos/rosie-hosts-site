@@ -61,8 +61,11 @@ export const HOW_FOUND = [
 
 export const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const;
 
-/** The honeypot. Real people never see or fill it. */
-export const HONEYPOT = 'company_website';
+/**
+ * The honeypot. Real people never see or fill it. The name is deliberately meaningless: a name like
+ * "company_website" invites browser/password-manager autofill, and a filled trap drops a real lead.
+ */
+export const HONEYPOT = 'rh_hp_x';
 
 /** sessionStorage key for the in-progress form. */
 export const STORAGE_KEY = 'rh-inquiry-v1';
@@ -117,14 +120,19 @@ const oneOf = <T extends readonly { value: string }[]>(list: T, v: string) => li
 export const labelFor = <T extends readonly { value: string; label: string }[]>(list: T, v: string) =>
   list.find((o) => o.value === v)?.label ?? '';
 
-/** Accepts 09XXXXXXXXX, +639XXXXXXXXX, 639XXXXXXXXX (spaces, dashes, dots, brackets allowed). Returns +639XXXXXXXXX or null. */
+/**
+ * Accepts 09XXXXXXXXX, +639XXXXXXXXX, 639XXXXXXXXX, +63 09XXXXXXXXX (international prefix plus the
+ * trunk 0, which people often type) and 9XXXXXXXXX (spaces, dashes, dots, brackets allowed).
+ * Returns +639XXXXXXXXX or null.
+ */
 export function normalisePhMobile(raw: string): string | null {
   const s = raw.trim();
-  if (!/^\+?[\d\s\-.()]+$/.test(s)) return null;
+  if (!/^\(?\+?[\d\s\-.()]+$/.test(s)) return null; // "(+63) 917..." too
   const digits = s.replace(/\D/g, '');
   let local: string | null = null;
   if (/^09\d{9}$/.test(digits)) local = digits.slice(1);
   else if (/^639\d{9}$/.test(digits)) local = digits.slice(2);
+  else if (/^6309\d{9}$/.test(digits)) local = digits.slice(3); // "+63 0917 ..."
   else if (/^9\d{9}$/.test(digits)) local = digits; // typed after a "+63" prefix
   return local ? `+63${local}` : null;
 }
@@ -146,10 +154,19 @@ export function todayIn(timeZone = 'Asia/Manila', now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 
-function addDays(iso: string, days: number): string {
+export function addDays(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
+}
+
+/**
+ * The earliest event date a lead may ask for: Manila today minus one day of grace, so a visitor just
+ * behind Manila time isn't told "today" has passed. The form and /api/inquiry both use this, so they
+ * agree on both edges (the five-year max is derived from it in validateField).
+ */
+export function inquiryMinDate(now = new Date()): string {
+  return addDays(todayIn('Asia/Manila', now), -1);
 }
 
 function validDate(iso: string): boolean {
@@ -232,7 +249,7 @@ export function validateField(field: Field, v: InquiryValues, opts: ValidateOpti
     case 'budget':
       return !val || oneOf(BUDGET_RANGES, val) ? null : MESSAGES.budget;
     case 'notes':
-      return (v.notes ?? '').length > NOTES_MAX ? MESSAGES.notes : null;
+      return (v.notes ?? '').replace(/\r\n?/g, '\n').length > NOTES_MAX ? MESSAGES.notes : null;
     case 'howFound':
       return !val || oneOf(HOW_FOUND, val) ? null : MESSAGES.howFound;
     case 'page':
@@ -259,6 +276,8 @@ export function toValues(input: Record<string, unknown>): InquiryValues {
     let s = typeof raw === 'string' ? raw : typeof raw === 'boolean' ? (raw ? 'yes' : '') : typeof raw === 'number' ? String(raw) : '';
     // strip control characters except newlines/tabs in notes
     s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+    // Form-encoded submits send textarea line breaks as CRLF; count each as one character, like maxlength does.
+    if (f === 'notes') s = s.replace(/\r\n?/g, '\n');
     out[f] = f === 'notes' ? s.trim().slice(0, NOTES_MAX + 1) : s.trim().slice(0, 400);
   }
   return out;

@@ -7,12 +7,15 @@ import X from '@lucide/astro/icons/x';
 import MessageCircle from '@lucide/astro/icons/message-circle';
 import { site } from '@/lib/site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+const isCurrent = (href: string) => {
+  const h = href.replace(/\/$/, '') || '/';
+  return path === h || path.startsWith(`${h}/`);
+};
 ---
 <dialog id="site-menu" class="site-menu" aria-label="Menu" data-ground="ink">
   <div class="flex min-h-full flex-col">
     <div class="wrap flex h-16 flex-none items-center justify-between">
-      <a href="/" class="block rounded-pill" aria-label="Rosie Hosts home"><Logo ground="dark" width={128} /></a>
+      <a href="/" class="flex min-h-tap items-center rounded-pill" aria-label="Rosie Hosts home"><Logo ground="dark" width={128} /></a>
       <button type="button" class="grid size-12 place-items-center rounded-pill border border-(--g-line) text-champagne" aria-label="Close menu" data-menu-close>
         <X size={24} aria-hidden="true" />
       </button>
@@ -27,7 +30,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       </ul>
     </nav>
     <div class="wrap flex flex-none flex-col gap-4 pb-8">
-      <a href="/book" class="btn btn-lg btn-block" data-track="cta_check_date" data-track-location="menu">Check my date</a>
+      <a href="/book/" class="btn btn-lg btn-block" data-track="cta_check_date" data-track-location="menu">Check my date</a>
       <a href={site.messenger} class="btn btn-outline btn-block" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="menu"><MessageCircle size={20} aria-hidden="true" />Message me on Messenger</a>
       <div class="flex items-center justify-between pt-2">
         <p class="text-small text-muted-on-ink">{site.handle}</p>

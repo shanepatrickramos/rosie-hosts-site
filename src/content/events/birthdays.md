@@ -47,6 +47,6 @@ timeline:
     title: Dance and photo ops
 reel: game-time
 package: essentials
-seoTitle: Birthday party host in Laguna, Cavite and Manila · Kids to 60th | Rosie Hosts
+seoTitle: Birthday host in Laguna, Cavite and Manila | Rosie Hosts
 seoDescription: Fun Taglish birthday host for 1st, 7th, 18th, 50th and 60th birthdays in Metro Manila, Cavite, Laguna and Tagaytay. Games for all ages. Check my date.
 ---

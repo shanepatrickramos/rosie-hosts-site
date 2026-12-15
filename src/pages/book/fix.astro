@@ -1,0 +1,70 @@
+---
+/**
+ * /book/fix (noindex, on demand): the no-JS fallback for the "Check my date" form.
+ * /api/inquiry sends visitors here when a form post can't go through:
+ * - ?e=<MESSAGES keys or field names, comma-separated> → what to fix (400)
+ * - ?e=crm_unavailable → my inbox didn't take it, message me instead (502)
+ * Only keys travel in the URL, never message text. The browser's Back button keeps what they typed.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import { MESSAGES } from '@/lib/inquiry';
+import { site } from '@/lib/site';
+
+export const prerender = false;
+
+const keys = (Astro.url.searchParams.get('e') ?? '')
+  .split(',')
+  .map((k) => k.trim())
+  .filter(Boolean)
+  .slice(0, 20);
+const notSent = keys.includes('crm_unavailable');
+const fallback = 'One of your answers needs a second look.';
+const items = notSent
+  ? []
+  : [...new Set(keys.map((k) => (Object.hasOwn(MESSAGES, k) ? MESSAGES[k as keyof typeof MESSAGES] : fallback)))];
+if (!notSent && items.length === 0) items.push(fallback);
+
+Astro.response.status = notSent ? 502 : 400;
+Astro.response.headers.set('cache-control', 'no-store');
+---
+<BaseLayout
+  title={notSent ? "Hala, that didn't go through · Rosie Hosts" : 'Almost there · Rosie Hosts'}
+  description="Check my date with Rosie Hosts."
+  noindex
+  bookingPage
+  og="book"
+>
+  <section data-ground="champagne" class="section-y" aria-labelledby="fix-title">
+    <div class="wrap flex max-w-[48rem] flex-col items-start gap-6">
+      {notSent ? (
+        <Fragment>
+          <h1 id="fix-title" class="text-headline">Hala, that didn't go <em class="accent">through.</em></h1>
+          <p class="max-w-prose text-lead text-body">
+            My inbox didn't get your message, probably a hiccup on my side. Send me your date on Messenger and I'll check it there, or go back and try again in a bit.
+          </p>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <h1 id="fix-title" class="text-headline">Almost <em class="accent">there.</em></h1>
+          <p class="max-w-prose text-lead text-body">A couple of things to fix before I can check your date:</p>
+          <ul class="card flex w-full flex-col gap-3 p-6" role="list">
+            {items.map((m) => <li class="text-base text-body">{m}</li>)}
+          </ul>
+          <p class="max-w-prose text-base text-soft">
+            Use your browser's Back button to fix them. Everything you typed is still there.
+          </p>
+        </Fragment>
+      )}
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <StickerButton href={site.messenger} target="_blank" rel="noopener" track="messenger_click" data-track-location="book-fix">
+          <MessageCircle slot="icon" size={20} aria-hidden="true" />
+          Message me on Messenger
+        </StickerButton>
+        <ArrowLink href="/book/">Start the form again</ArrowLink>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

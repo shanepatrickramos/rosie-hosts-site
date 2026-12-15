@@ -2,8 +2,10 @@
 /**
  * Site header. Sticker logo left, nav, one "Check my date" pill.
  * `overlay` pages (home, event pages) start transparent over the hero photo, then turn
- * solid champagne with a hairline on scroll. While the hero is in view the header pill
- * stays quiet, so the hero keeps the screen's one rose CTA.
+ * solid champagne with a hairline on scroll. The header pill is quiet (outline) by default
+ * and only turns rose when no other rose CTA (in #main or the sign-off) is on screen, so
+ * every screen keeps exactly one rose CTA. `data-cta-quiet` is separate from `data-ground`,
+ * which also drives the logo and the scrim.
  */
 import Logo from '@/components/ui/Logo.astro';
 import Menu from '@lucide/astro/icons/menu';
@@ -12,11 +14,14 @@ import { site } from '@/lib/site';
 interface Props { overlay?: boolean; hideCta?: boolean }
 const { overlay = false, hideCta = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+const isCurrent = (href: string) => {
+  const h = href.replace(/\/$/, '') || '/';
+  return path === h || path.startsWith(`${h}/`);
+};
 ---
-<header class="site-header fixed inset-x-0 top-0 z-50" data-ground={overlay ? 'photo' : 'champagne'} data-overlay={overlay ? '' : undefined}>
+<header class="site-header fixed inset-x-0 top-0 z-50" data-ground={overlay ? 'photo' : 'champagne'} data-overlay={overlay ? '' : undefined} data-cta-quiet>
   <div class="wrap flex h-16 items-center justify-between gap-4 lg:h-[72px]">
-    <a href="/" class="relative block flex-none rounded-pill" aria-label="Rosie Hosts home">
+    <a href="/" class="relative flex min-h-tap flex-none items-center rounded-pill" aria-label="Rosie Hosts home">
       <span class="header-logo-light block"><Logo ground="light" width={128} loading="eager" /></span>
       {overlay && <span class="header-logo-dark block" aria-hidden="true"><Logo ground="dark" width={128} loading="eager" /></span>}
     </a>
@@ -31,7 +36,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     </nav>
     <div class="flex items-center gap-2">
       {!hideCta && (
-        <a href="/book" class="btn header-cta hidden sm:inline-flex" data-track="cta_check_date" data-track-location="header">Check my date</a>
+        <a href="/book/" class="btn header-cta hidden sm:inline-flex" data-track="cta_check_date" data-track-location="header">Check my date</a>
       )}
       <button type="button" class="menu-btn grid size-12 place-items-center rounded-pill lg:hidden" aria-label="Open menu" aria-haspopup="dialog" aria-controls="site-menu" data-menu-open>
         <Menu size={24} aria-hidden="true" />
@@ -41,13 +46,41 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 </header>
 
 <script>
-  const header = document.querySelector<HTMLElement>('.site-header[data-overlay]');
-  if (header) {
+  const header = document.querySelector<HTMLElement>('.site-header');
+
+  // Overlay pages: the ground (logo, scrim, nav colour) follows scroll.
+  if (header?.hasAttribute('data-overlay')) {
     const update = () => {
       header.dataset.ground = window.scrollY > 24 ? 'champagne' : 'photo';
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
+  }
+
+  // The header pill goes rose only while no other rose primary CTA is on screen.
+  // Rose primary = a plain .btn (no variant class) on a non-rose ground; plus any
+  // [data-sticky-end] block (sign-off, FAQ "curious" card), which carries its own CTA.
+  if (header && header.querySelector('.header-cta')) {
+    if ('IntersectionObserver' in window) {
+      const roseCtas = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '#main .btn:not(.btn-outline, .btn-white, .btn-gold, .btn-ink), [data-sticky-end] .btn:not(.btn-outline, .btn-white, .btn-gold, .btn-ink)',
+        ),
+      ).filter((el) => !el.closest('[data-ground="rose"]') && !el.classList.contains('sr-only-focusable'));
+      const targets = new Set<Element>([...roseCtas, ...document.querySelectorAll('[data-sticky-end]')]);
+      const visible = new Set<Element>();
+      const apply = () => header.toggleAttribute('data-cta-quiet', visible.size > 0);
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+          apply();
+        },
+        // ignore what sits under the fixed header itself
+        { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` },
+      );
+      targets.forEach((el) => io.observe(el));
+    }
+    // Without IntersectionObserver the pill simply stays quiet.
   }
 </script>
 
@@ -70,7 +103,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     inset: 0;
     display: none;
   }
-  [data-ground='photo'] .header-logo-dark { display: block; }
+  [data-ground='photo'] .header-logo-dark { display: flex; align-items: center; }
   [data-ground='photo'] .header-logo-light { visibility: hidden; }
 
   .nav-link {
@@ -95,6 +128,18 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     border: 1px solid transparent;
     min-height: 44px;
     padding-block: var(--space-2);
+  }
+  /* quiet: outline on champagne, so the page's own rose CTA stays the only one */
+  .site-header[data-cta-quiet]:not([data-ground='photo']) .header-cta {
+    --btn-bg: transparent;
+    --btn-fg: var(--g-heading);
+    --btn-edge: var(--shadow-none);
+    border-color: var(--champagne-300);
+    font-weight: 600;
+  }
+  .site-header[data-cta-quiet]:not([data-ground='photo']) .header-cta:hover {
+    --btn-bg: var(--rose-50);
+    --btn-fg: var(--rose-700);
   }
   [data-ground='photo'] .header-cta {
     --btn-bg: transparent;

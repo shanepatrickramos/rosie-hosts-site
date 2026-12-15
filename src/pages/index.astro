@@ -35,8 +35,8 @@ const wall = await Promise.all(
 );
 ---
 <BaseLayout
-  title="Rosie Hosts · Wedding, debut and events host in the Philippines"
-  description="I'm Rose Gallo, a bubbly Taglish emcee for weddings, debuts, birthdays and corporate events in Metro Manila, Cavite, Tagaytay and beyond. Check if your date is free."
+  title="Rosie Hosts · Wedding, debut and events host Philippines"
+  description="I'm Rose Gallo, a bubbly Taglish emcee for weddings, debuts, birthdays and corporate events in Metro Manila, Cavite and Tagaytay. Check if your date is free."
   overlayHeader
   og="home"
   jsonLd={[businessSchema(rating), personSchema(), ...reviewSchemas(realReviews.slice(0, 5))]}
@@ -63,7 +63,7 @@ const wall = await Promise.all(
         <h1 id="hero-title" class="text-big-headline">Got a date? I've got <em class="accent">the mic.</em></h1>
         <p class="text-lead text-champagne">I'm Rosie, your host for weddings, debuts, birthdays and corporate nights. I keep the room laughing and the program right on cue.</p>
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
-          <StickerButton href="/book" size="lg" track="cta_check_date" data-track-location="hero">Check my date</StickerButton>
+          <StickerButton href="/book/" size="lg" track="cta_check_date" data-track-location="hero">Check my date</StickerButton>
           <ArrowLink href="#reels" class="text-white">Watch me host</ArrowLink>
         </div>
       </div>
@@ -89,12 +89,12 @@ const wall = await Promise.all(
         <SectionHeading id="host-title" label="01 · Events" title="What I" accent="host.">
           <p>Four kinds of celebrations, one rule: nobody sits through a boring program.</p>
         </SectionHeading>
-        <ArrowLink href="/events" class="flex-none">All events</ArrowLink>
+        <ArrowLink href="/events/" class="flex-none">All events</ArrowLink>
       </div>
       <ul class="grid gap-x-3 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
         {events.map((e, i) => (
           <li data-reveal style={`--reveal-i:${i}`}>
-            <EventCard href={`/events/${e.id}`} label={e.data.cardLabel} title={e.data.title} promise={e.data.promise} image={e.data.image} alt={e.data.imageAlt} position={e.data.imagePosition} />
+            <EventCard href={`/events/${e.id}/`} label={e.data.cardLabel} title={e.data.title} promise={e.data.promise} image={e.data.image} alt={e.data.imageAlt} position={e.data.imagePosition} />
           </li>
         ))}
       </ul>
@@ -125,7 +125,7 @@ const wall = await Promise.all(
           <p>I'm Rose, but everyone calls me Rosie. I've spent {'{{TODO: years}}'} years on the mic, turning nervous couples, shy debutantes and very serious CEOs into the life of their own party.</p>
           <p>I talk to your guests like friends, in English, Filipino or Taglish, and I keep a close eye on the clock so your program never drags. Your coordinator gets a teammate, and you get to actually enjoy the night.</p>
         </div>
-        <ArrowLink href="/about">More about me</ArrowLink>
+        <ArrowLink href="/about/">More about me</ArrowLink>
       </div>
     </div>
   </section>
@@ -137,7 +137,7 @@ const wall = await Promise.all(
         <SectionHeading id="reels-title" label="03 · Reels" title="Watch me" accent="host.">
           <p>The fastest way to know if we click. Tap a reel, sound on.</p>
         </SectionHeading>
-        <ArrowLink href="/gallery#reels" class="flex-none">More reels</ArrowLink>
+        <ArrowLink href="/gallery/#reels" class="flex-none">More reels</ArrowLink>
       </div>
       <ul class="reels-row -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0">
         {reels.map((r, i) => (
@@ -163,7 +163,7 @@ const wall = await Promise.all(
         ]}
       />
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <StickerButton href="/book" track="cta_check_date" data-track-location="how">Check my date</StickerButton>
+        <StickerButton href="/book/" track="cta_check_date" data-track-location="how">Check my date</StickerButton>
         <a href={site.messenger} class="link-arrow" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="how">Or message me on Messenger</a>
       </div>
     </div>
@@ -174,7 +174,7 @@ const wall = await Promise.all(
     <div class="wrap flex flex-col gap-8 md:gap-12">
       <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <SectionHeading id="words-title" label="05 · Kind words" title="Grabe, the" accent="reviews." />
-        <ArrowLink href="/reviews" class="flex-none">Read them all</ArrowLink>
+        <ArrowLink href="/reviews/" class="flex-none">Read them all</ArrowLink>
       </div>
       <TestimonialCarousel items={testimonials.map((t) => t.data)} />
     </div>
@@ -189,12 +189,12 @@ const wall = await Promise.all(
       <ul class="grid gap-8 md:grid-cols-3 md:gap-3 lg:gap-6">
         {packages.map((p, i) => (
           <li data-reveal style={`--reveal-i:${i}`}>
-            <PackageCard {...p.data} href={`/book?package=${p.id}`} />
+            <PackageCard {...p.data} href={`/book/?package=${p.id}`} />
           </li>
         ))}
       </ul>
       <div class="flex justify-center">
-        <StickerButton href="/packages" variant="outline">See packages</StickerButton>
+        <StickerButton href="/packages/" variant="outline">See packages</StickerButton>
       </div>
     </div>
   </section>
@@ -286,7 +286,11 @@ const wall = await Promise.all(
       padding-block: 120px var(--space-16);
     }
   }
-  .reels-row { scrollbar-width: none; }
+  /* keep the first card on the 16px gutter when it snaps (px-4 alone is ignored by snap) */
+  .reels-row { scrollbar-width: none; scroll-padding-inline: var(--space-4); }
+  @media (min-width: 768px) {
+    .reels-row { scroll-padding-inline: 0; }
+  }
   .reels-row::-webkit-scrollbar { display: none; }
   .meet-sticker { box-shadow: var(--sticker-edge); }
   .wall-caption {

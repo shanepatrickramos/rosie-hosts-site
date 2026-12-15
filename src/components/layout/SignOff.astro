@@ -13,10 +13,11 @@ const { showCta = true } = Astro.props;
 ---
 <section data-ground="ink" data-sticky-end class="section-y" aria-labelledby="signoff-title">
   <div class="wrap flex flex-col items-center gap-8 text-center">
-    <div class="p-6" data-reveal="sticker"><Logo ground="dark" width={220} /></div>
+    <!-- no data-reveal: the logo must never be rotated, scaled or faded -->
+    <div class="p-6"><Logo ground="dark" width={220} /></div>
     <h2 id="signoff-title" class="text-big-headline">Let's make it <em class="accent">memorable.</em></h2>
     {showCta && (
-      <StickerButton href="/book" size="lg" track="cta_check_date" data-track-location="signoff">Check my date</StickerButton>
+      <StickerButton href="/book/" size="lg" track="cta_check_date" data-track-location="signoff">Check my date</StickerButton>
     )}
     <div class="flex flex-col items-center gap-2">
       <div class="flex items-center gap-2 text-champagne-200">

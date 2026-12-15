@@ -46,6 +46,6 @@ timeline:
     title: Party and photo ops
 reel: launch-night
 package: vip
-seoTitle: Corporate emcee in Manila · Bilingual host for events and parties | Rosie Hosts
+seoTitle: Corporate emcee in Manila · Bilingual host | Rosie Hosts
 seoDescription: Bilingual corporate emcee in Metro Manila for town halls, launches, awards nights and Christmas parties. On script, on time and still fun. Check my date.
 ---

@@ -33,14 +33,16 @@ const grouped = groups
   }))
   .filter((g) => g.items.length > 0);
 
+// Only confirmed answers go into FAQPage markup ({{TODO}} items are dropped; none left = no FAQPage).
 const jsonLd = faqSchema(faqs.map((f) => ({ question: f.data.question, answer: answer(f) })));
 ---
 <BaseLayout
-  title="FAQ · Wedding, debut and events host in the Philippines | Rosie Hosts"
+  title="FAQ · Wedding and events host Philippines | Rosie Hosts"
   description="Booking, rates, deposits, Taglish hosting and travel to Cavite, Tagaytay and beyond: answers from Rose Gallo, your events host and emcee in the Philippines."
   og="faq"
   breadcrumbs={crumbs}
   jsonLd={jsonLd}
+  signOffCta={false}
 >
   <PageHero label="FAQ" title="Questions? I've got" accent="answers." crumbs={crumbs}>
     <p>Everything couples, debutantes, birthday celebrants and event teams ask me before they book. Can't find yours? <a href={site.messenger} class="link" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="faq_hero">Message me on Messenger</a>.</p>
@@ -95,7 +97,7 @@ const jsonLd = faqSchema(faqs.map((f) => ({ question: f.data.question, answer: a
               <p class="text-body">Every event is a little different. Tell me about yours and I'll answer the questions that aren't on this page, usually within 24 hours.</p>
             </SectionHeading>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <StickerButton href="/book" track="cta_check_date" data-track-location="faq_curious">Check my date</StickerButton>
+              <StickerButton href="/book/" track="cta_check_date" data-track-location="faq_curious">Check my date</StickerButton>
               <a href={site.messenger} class="link-arrow" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="faq_curious">
                 <MessageCircle size={20} aria-hidden="true" />
                 <span>Message me on Messenger</span>

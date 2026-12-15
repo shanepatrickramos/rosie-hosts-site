@@ -21,14 +21,16 @@ interface Props {
   photoAlt?: string;
   photoPosition?: string;
   crumbs?: Crumb[];
+  /** h1 size: 'big' (default) or 'headline' where the content below must start higher (e.g. /book). */
+  size?: 'big' | 'headline';
 }
-const { label, title, accent, accentFirst, ground = 'champagne', photo, photoAlt = '', photoPosition = 'center 25%', crumbs } = Astro.props;
+const { label, title, accent, accentFirst, ground = 'champagne', photo, photoAlt = '', photoPosition = 'center 25%', crumbs, size = 'big' } = Astro.props;
 ---
 <section data-ground={ground} class="page-hero border-b border-(--g-line)">
   <div class:list={['wrap grid items-center gap-8 py-12 md:py-16', photo && 'md:grid-cols-[1.2fr_1fr] lg:gap-16']}>
     <div class="flex flex-col items-start gap-6">
       {crumbs && <Breadcrumbs crumbs={crumbs} />}
-      <SectionHeading as="h1" size="big" label={label} title={title} accent={accent} accentFirst={accentFirst}>
+      <SectionHeading as="h1" size={size} label={label} title={title} accent={accent} accentFirst={accentFirst}>
         {Astro.slots.has('default') && <slot />}
       </SectionHeading>
       {Astro.slots.has('actions') && <div class="flex flex-wrap items-center gap-x-6 gap-y-2"><slot name="actions" /></div>}

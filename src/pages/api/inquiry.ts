@@ -1,18 +1,21 @@
 /**
  * POST /api/inquiry: the "Check my date" form lands here (a Vercel serverless function).
- * - JSON (the enhanced form) → JSON { ok } or 400 { ok: false, errors }
- * - form-encoded (no-JS fallback) → 303 to /book/thank-you, or a small "fix these" page
- * The lead is forwarded to GoHighLevel via GHL_WEBHOOK_URL. A lead is never lost on our side:
- * if the webhook is missing or down, the payload is logged and the visitor still sees success.
+ * - JSON (the enhanced form) → JSON { ok } or 400 { ok: false, errors } or 502 { ok: false, error }
+ * - form-encoded (no-JS fallback) → 303 to /book/thank-you/, or the branded /book/fix/ page rendered
+ *   in place (400 "fix these" / 502 "message me instead")
+ * The lead is forwarded to GoHighLevel via GHL_WEBHOOK_URL. If that fails, a backup email goes to
+ * Rosie (Resend, see .env.example). The visitor is only told "it's in my inbox" when one of the two
+ * actually landed; otherwise they get the Messenger fallback, so a lead is never silently lost.
  */
 import type { APIRoute } from 'astro';
-import { HONEYPOT, UTM_KEYS, todayIn, toCrmPayload, validateInquiry, type FieldErrors } from '@/lib/inquiry';
-import { site } from '@/lib/site';
+import { HONEYPOT, MESSAGES, UTM_KEYS, inquiryMinDate, toCrmPayload, validateInquiry, type FieldErrors } from '@/lib/inquiry';
 
 export const prerender = false;
 
 const MAX_BODY = 32 * 1024; // 32 KB is plenty for this form
 const WEBHOOK_TIMEOUT_MS = 8000;
+const THANK_YOU = '/book/thank-you/';
+const FIX_PAGE = '/book/fix/';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -22,51 +25,89 @@ const json = (body: unknown, status = 200) =>
 
 const redirect = (to: string) => new Response(null, { status: 303, headers: { location: to, 'cache-control': 'no-store' } });
 
-const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-
-/** No-JS only: a plain page listing what to fix. The browser's Back button keeps what they typed. */
-function fixPage(errors: FieldErrors): Response {
-  const items = [...new Set(Object.values(errors))].map((m) => `<li>${escapeHtml(m!)}</li>`).join('');
-  const html = `<!doctype html><html lang="en-PH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Almost there · Rosie Hosts</title>
-<style>body{font-family:system-ui,sans-serif;line-height:1.6;max-width:36rem;margin:0 auto;padding:48px 16px}h1{line-height:1.2}a{font-weight:700}li{margin-block:8px}</style></head>
-<body><main><h1>Almost there. A couple of things to fix:</h1><ul>${items}</ul>
-<p>Use your browser's Back button to fix them (everything you typed is still there), or <a href="/book">start the form again</a>.</p>
-<p>Prefer to chat? <a href="${site.messenger}">Message me on Messenger</a>.</p></main></body></html>`;
-  return new Response(html, { status: 400, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+/**
+ * No-JS only: the branded /book/fix/ page for these keys. Only MESSAGES keys (or field names)
+ * travel in the query string, never message text. The browser's Back button keeps what they typed.
+ */
+function fixPath(errors: FieldErrors): string {
+  const byText = new Map(Object.entries(MESSAGES).map(([k, v]) => [v as string, k]));
+  const keys = [...new Set(Object.entries(errors).map(([field, msg]) => byText.get(msg ?? '') ?? field))];
+  return `${FIX_PAGE}?e=${encodeURIComponent(keys.join(','))}`;
 }
 
-function webhookUrl(): string | undefined {
-  const fromProcess = typeof process !== 'undefined' ? process.env?.GHL_WEBHOOK_URL : undefined;
-  const fromVite = import.meta.env.GHL_WEBHOOK_URL as string | undefined;
-  const url = (fromProcess || fromVite || '').trim();
-  return url || undefined;
+function env(name: string): string | undefined {
+  const fromProcess = typeof process !== 'undefined' ? process.env?.[name] : undefined;
+  const fromVite = (import.meta.env as Record<string, string | undefined>)[name];
+  const value = (fromProcess || fromVite || '').trim();
+  return value || undefined;
 }
 
-async function forward(payload: unknown): Promise<void> {
-  const url = webhookUrl();
-  if (!url) {
-    console.log('[inquiry] GHL_WEBHOOK_URL is not set, logging the lead instead:', JSON.stringify(payload));
-    return;
-  }
+const isProduction = () => env('VERCEL_ENV') === 'production';
+
+/** POST JSON with a timeout. true only on a 2xx. Never logs the URL or keys (they are secrets). */
+async function postJson(url: string, body: unknown, headers: Record<string, string> = {}): Promise<boolean> {
   try {
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(payload),
+      headers: { 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
     });
-    if (!res.ok) throw new Error(`webhook responded ${res.status}`);
+    if (!res.ok) throw new Error(`responded ${res.status}`);
+    return true;
   } catch (err) {
-    // Never log the URL (it is a secret). Log the lead so it can be recovered from the function logs.
-    // TODO(leads): add a fallback alert here (e.g. a transactional email to Rosie via Resend/Postmark)
-    // so a webhook outage never means a missed inquiry.
-    console.error('[inquiry] forwarding to the CRM failed:', err instanceof Error ? err.message : String(err));
-    console.error('[inquiry] unsent lead:', JSON.stringify(payload));
+    console.error('[inquiry] request failed:', err instanceof Error ? err.message : String(err));
+    return false;
   }
 }
 
-export const POST: APIRoute = async ({ request }) => {
+/** The CRM (GoHighLevel). */
+async function toCrm(payload: unknown): Promise<boolean> {
+  const url = env('GHL_WEBHOOK_URL');
+  if (!url) return false;
+  return postJson(url, payload);
+}
+
+/** Backup: email the raw lead to Rosie via Resend (RESEND_API_KEY, LEAD_ALERT_TO, LEAD_ALERT_FROM). */
+async function toBackupEmail(payload: unknown, reason: string): Promise<boolean> {
+  const key = env('RESEND_API_KEY');
+  const to = env('LEAD_ALERT_TO');
+  const from = env('LEAD_ALERT_FROM');
+  if (!key || !to || !from) return false;
+  return postJson(
+    'https://api.resend.com/emails',
+    {
+      from,
+      to: to.split(',').map((s) => s.trim()).filter(Boolean),
+      subject: `New "Check my date" inquiry (CRM ${reason})`,
+      text: `The CRM didn't take this lead (${reason}), so here it is. Add it to GoHighLevel by hand.\n\n${JSON.stringify(payload, null, 2)}`,
+    },
+    { authorization: `Bearer ${key}` },
+  );
+}
+
+/**
+ * Deliver the lead somewhere durable. true when the CRM or the backup email took it.
+ * Locally (no VERCEL_ENV=production) a missing webhook just logs the lead and counts as delivered.
+ */
+async function deliver(payload: unknown): Promise<boolean> {
+  const hasWebhook = Boolean(env('GHL_WEBHOOK_URL'));
+  if (!hasWebhook && !isProduction()) {
+    console.log('[inquiry] GHL_WEBHOOK_URL is not set (dev), logging the lead instead:', JSON.stringify(payload));
+    return true;
+  }
+  if (hasWebhook && (await toCrm(payload))) return true;
+
+  const reason = hasWebhook ? 'webhook failed' : 'webhook not configured';
+  console.error(`[inquiry] CRM delivery failed (${reason}), trying the backup email`);
+  if (await toBackupEmail(payload, reason)) return true;
+
+  // Last resort: keep a copy in the function logs, and tell the visitor it didn't go through.
+  console.error('[inquiry] LEAD NOT DELIVERED, unsent lead:', JSON.stringify(payload));
+  return false;
+}
+
+export const POST: APIRoute = async ({ request, rewrite }) => {
   const type = (request.headers.get('content-type') ?? '').toLowerCase();
   const isJson = type.includes('application/json');
   const isForm = type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data');
@@ -84,7 +125,8 @@ export const POST: APIRoute = async ({ request }) => {
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object');
       body = parsed as Record<string, unknown>;
     } else {
-      const form = await request.formData();
+      // Read a clone: the no-JS path may rewrite() to /book/fix/, which needs the original body unread.
+      const form = await request.clone().formData();
       body = {};
       for (const [k, v] of form.entries()) if (typeof v === 'string') body[k] = v;
     }
@@ -95,28 +137,37 @@ export const POST: APIRoute = async ({ request }) => {
   // Honeypot: bots get a cheerful "success" and nothing is forwarded.
   const trap = body[HONEYPOT];
   if (typeof trap === 'string' && trap.trim() !== '') {
-    return isJson ? json({ ok: true }) : redirect('/book/thank-you');
+    // Logged (without contact details) so a real lead lost to autofill would still show up in the logs.
+    console.warn('[inquiry] honeypot filled, dropping submission:', JSON.stringify({
+      trapLength: trap.length,
+      eventType: typeof body.eventType === 'string' ? body.eventType.slice(0, 20) : '',
+      eventDate: typeof body.eventDate === 'string' ? body.eventDate.slice(0, 10) : '',
+      hasName: typeof body.name === 'string' && body.name.trim() !== '',
+      hasMobile: typeof body.mobile === 'string' && body.mobile.trim() !== '',
+      json: isJson,
+    }));
+    return isJson ? json({ ok: true }) : redirect(THANK_YOU);
   }
 
-  // One day of grace so a visitor just behind Manila time isn't told "today" has passed.
-  const minDate = (() => {
-    const d = new Date(`${todayIn('Asia/Manila')}T00:00:00Z`);
-    d.setUTCDate(d.getUTCDate() - 1);
-    return d.toISOString().slice(0, 10);
-  })();
+  // Shared with the form: Manila today minus one day of grace.
+  const minDate = inquiryMinDate();
 
   const { valid, values, errors } = validateInquiry(body, { minDate });
   if (!valid) {
-    return isJson ? json({ ok: false, errors, message: 'A couple of things to fix.' }, 400) : fixPage(errors);
+    return isJson ? json({ ok: false, errors, message: 'A couple of things to fix.' }, 400) : rewrite(fixPath(errors));
   }
 
   const utm = Object.fromEntries(
     UTM_KEYS.map((k) => [k, typeof body[k] === 'string' ? (body[k] as string).trim().slice(0, 200) : '']),
   );
   const payload = toCrmPayload(values, { submittedAt: new Date().toISOString(), utm });
-  await forward(payload);
+  const delivered = await deliver(payload);
+  if (!delivered) {
+    // The enhanced form shows its Messenger notice for any non-ok, non-400 response.
+    return isJson ? json({ ok: false, error: 'crm_unavailable' }, 502) : rewrite(`${FIX_PAGE}?e=crm_unavailable`);
+  }
 
-  return isJson ? json({ ok: true }) : redirect('/book/thank-you');
+  return isJson ? json({ ok: true }) : redirect(THANK_YOU);
 };
 
 export const ALL: APIRoute = () =>

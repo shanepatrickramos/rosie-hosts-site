@@ -50,6 +50,6 @@ timeline:
     title: Couple's thank-you and open dance floor
 reel: that-entrance
 package: signature
-seoTitle: Wedding host in the Philippines · Tagaytay, Cavite and Manila | Rosie Hosts
+seoTitle: Wedding host in Tagaytay, Cavite and Manila | Rosie Hosts
 seoDescription: Bubbly bilingual wedding host for receptions in Tagaytay, Cavite, Metro Manila and beyond. Program flow, entourage intros and games with kilig. Check my date.
 ---

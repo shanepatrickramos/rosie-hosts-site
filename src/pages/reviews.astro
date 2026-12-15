@@ -29,9 +29,10 @@ const rating = realReviews.length
   : undefined;
 
 const types = Object.keys(eventTypeMeta) as EventType[];
+// The grid shows real reviews only: sample testimonials never render as if a client wrote them.
 const counts = {
-  all: reviews.length,
-  ...Object.fromEntries(types.map((t) => [t, reviews.filter((r) => r.eventType === t).length])),
+  all: realReviews.length,
+  ...Object.fromEntries(types.map((t) => [t, realReviews.filter((r) => r.eventType === t).length])),
 } as Record<EventType | 'all', number>;
 
 /** Featured video testimonial. Leave src empty until the clip is ready: the poster opens as a still. */
@@ -48,8 +49,8 @@ const posterLarge = await getImage({ src: videoPoster, width: Math.min(1280, vid
 const reviewUrl = `${site.facebook}/reviews`;
 ---
 <BaseLayout
-  title="Reviews · Wedding and debut host in Cavite, Tagaytay and Manila | Rosie Hosts"
-  description="What couples, debutantes, celebrants and HR teams say about Rose Gallo, the bubbly Taglish events host for weddings, debuts, birthdays and corporate nights in the Philippines."
+  title="Reviews · Wedding and debut host Cavite | Rosie Hosts"
+  description="What couples, debutantes, celebrants and HR teams say about Rose Gallo, the bubbly Taglish events host for Manila, Cavite and Tagaytay."
   og="reviews"
   breadcrumbs={crumbs}
   jsonLd={[businessSchema(rating), ...reviewSchemas(realReviews)]}
@@ -57,7 +58,7 @@ const reviewUrl = `${site.facebook}/reviews`;
   <PageHero label="Kind words" title="Don't take my word. Take" accent="theirs." crumbs={crumbs}>
     <p>Couples, debutantes, birthday celebrants and HR teams, in their own words. Read a few, then let's talk about your date.</p>
     <Fragment slot="actions">
-      <StickerButton href="/book" track="cta_check_date" data-track-location="reviews_hero">Check my date</StickerButton>
+      <StickerButton href="/book/" track="cta_check_date" data-track-location="reviews_hero">Check my date</StickerButton>
       <ArrowLink href="#leave-review">Leave a review</ArrowLink>
     </Fragment>
   </PageHero>
@@ -112,13 +113,13 @@ const reviewUrl = `${site.facebook}/reviews`;
         ) : (
           <div class="flex flex-col gap-2">
             <p class="font-display text-headline text-berry-ink">{'{{TODO: average rating}}'}</p>
-            <p class="text-base text-soft">From {'{{TODO: number of reviews}}'} reviews on Facebook and Google. Every one from a real client, never a sample.</p>
+            <p class="text-base text-soft">From {'{{TODO: number of reviews}}'} reviews on Facebook and Google, every one from a real client.</p>
           </div>
         )}
         <ul class="flex flex-col gap-3 border-t border-champagne-200 pt-6 text-base text-body">
           <li class="flex gap-3"><span class="dot" aria-hidden="true"></span>On time, every program, every cue.</li>
           <li class="flex gap-3"><span class="dot" aria-hidden="true"></span>Titos, titas and kids all in on the games.</li>
-          <li class="flex gap-3"><span class="dot" aria-hidden="true"></span>English, Tagalog or Taglish, whatever your crowd speaks.</li>
+          <li class="flex gap-3"><span class="dot" aria-hidden="true"></span>English, Filipino or Taglish, whatever your crowd speaks.</li>
         </ul>
         <ArrowLink href={reviewUrl} class="mt-auto">Read them on Facebook</ArrowLink>
       </aside>
@@ -132,16 +133,27 @@ const reviewUrl = `${site.facebook}/reviews`;
         <p>Pick your event and read what people like you said after the last song.</p>
       </SectionHeading>
     </div>
+    {realReviews.length > 0 ? (
+      <>
     <FilterChips target="#review-grid" noun="review" counts={counts} sticky label="Filter reviews by event type" />
     <div class="wrap pt-6 md:pt-8">
       <ul id="review-grid" class="review-grid grid gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
-        {reviews.map((r) => (
+        {realReviews.map((r) => (
           <li data-type={r.eventType}>
             <TestimonialCard quote={r.quote} name={r.name} event={r.eventLabel} rating={r.rating} />
           </li>
         ))}
       </ul>
     </div>
+      </>
+    ) : (
+      <div class="wrap">
+        <div class="card flex flex-col items-start gap-4 p-6 md:p-8">
+          <p class="text-lead text-body">Real reviews are on their way here. For now, read them on my Facebook page.</p>
+          <ArrowLink href={reviewUrl}>Read them on Facebook</ArrowLink>
+        </div>
+      </div>
+    )}
   </section>
 
   <!-- Leave a review (rose ground: headline + one button, no body copy) -->

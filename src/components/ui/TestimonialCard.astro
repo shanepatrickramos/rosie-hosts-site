@@ -8,9 +8,11 @@ interface Props {
   /** e.g. "Wedding · Tagaytay" */
   event?: string;
   rating?: number;
+  /** Sample copy, not a real client. Shows a visible marker until Rosie swaps in a real review. */
+  placeholder?: boolean;
   class?: string;
 }
-const { quote, name, event, rating = 5, class: cls } = Astro.props;
+const { quote, name, event, rating = 5, placeholder = false, class: cls } = Astro.props;
 ---
 <figure class:list={['card flex h-full flex-col gap-4 p-6', cls]}>
   <div class="flex items-center justify-between">
@@ -23,5 +25,6 @@ const { quote, name, event, rating = 5, class: cls } = Astro.props;
   <figcaption class="flex flex-col gap-1 border-t border-champagne-200 pt-4">
     <span class="font-display text-card-title text-berry-ink">{name}</span>
     {event && <span class="label">{event}</span>}
+    {placeholder && <span class="text-caption text-muted">{'{{TODO: sample review, swap in a real one}}'}</span>}
   </figcaption>
 </figure>

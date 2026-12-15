@@ -175,7 +175,7 @@ const faq = [
       <SectionHeading label="02 · Contrast" title="Readable from the back" accent="row.">
         <p>Every text and background pair used on the site, calculated live from the tokens against WCAG 2.2 AA (4.5:1, or 3:1 for large text).</p>
       </SectionHeading>
-      <div class="overflow-x-auto rounded-lg border border-champagne-200">
+      <div class="overflow-x-auto rounded-lg border border-champagne-200" tabindex="0" role="region" aria-label="Contrast table">
         <table class="w-full min-w-[40rem] border-collapse text-left text-small">
           <thead>
             <tr class="border-b border-champagne-300 text-muted">
@@ -473,7 +473,7 @@ const faq = [
             hours="Up to 3 hours of hosting"
             priceFrom="₱{{TODO}}"
             inclusions={['Pre-event call', 'Program script', 'Coordination with your coordinator', 'English, Filipino or Taglish']}
-            href="/book?package=essentials"
+            href="/book/?package=essentials"
           />
           <PackageCard
             variant="featured"
@@ -483,7 +483,7 @@ const faq = [
             hours="Up to 5 hours of hosting"
             priceFrom="₱{{TODO}}"
             inclusions={['Everything in Essentials', 'Custom games and prize cues', 'Entourage and VIP intros', 'Planner and supplier sync']}
-            href="/book?package=signature"
+            href="/book/?package=signature"
           />
           <PackageCard
             variant="gold"
@@ -493,7 +493,7 @@ const faq = [
             hours="Full event coverage"
             priceFrom="₱{{TODO}}"
             inclusions={['Everything in Signature', 'Rehearsal attendance', 'Fully custom script and games', 'Priority date hold']}
-            href="/book?package=vip"
+            href="/book/?package=vip"
           />
         </div>
       </div>
@@ -568,7 +568,7 @@ const faq = [
       <ul class="grid gap-3 md:grid-cols-3">
         {[
           { t: 'Reveal', d: 'data-reveal: fade up 16px, 500ms, staggered 70ms. Once only.' },
-          { t: 'Sticker pop', d: 'data-reveal="sticker": the logo lands with a small overshoot.' },
+          { t: 'Sticker pop', d: 'data-reveal="sticker": pills and photo stickers land with a small overshoot. Never on the logo: it appears exactly as supplied.' },
           { t: 'Reduced motion', d: 'All of it switches off. Content is visible from the first paint.' },
         ].map((m, i) => (
           <li class="card flex flex-col gap-2 p-6" data-reveal style={`--reveal-i:${i}`}>

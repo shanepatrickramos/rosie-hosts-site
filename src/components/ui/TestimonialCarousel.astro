@@ -10,18 +10,19 @@ import ChevronRight from '@lucide/astro/icons/chevron-right';
 import Pause from '@lucide/astro/icons/pause';
 import Play from '@lucide/astro/icons/play';
 
-interface Item { quote: string; name: string; eventLabel: string; rating: number }
+interface Item { quote: string; name: string; eventLabel: string; rating: number; placeholder?: boolean }
 interface Props { items: Item[]; label?: string; id?: string }
 const { items, label = 'Kind words from clients', id = 'testimonials' } = Astro.props;
 ---
 <div class="carousel flex flex-col gap-6" role="region" aria-roledescription="carousel" aria-label={label} data-carousel id={id}>
-  <div class="carousel-track flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:gap-6" data-track tabindex="0" aria-label="Testimonials, use arrow keys to move">
+  <div class="carousel-track flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:gap-6" data-track tabindex="0" role="group" aria-label="Testimonials" aria-describedby={`${id}-hint`}>
     {items.map((t, i) => (
       <div class="carousel-slide flex-none snap-start" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
-        <TestimonialCard quote={t.quote} name={t.name} event={t.eventLabel} rating={t.rating} />
+        <TestimonialCard quote={t.quote} name={t.name} event={t.eventLabel} rating={t.rating} placeholder={t.placeholder} />
       </div>
     ))}
   </div>
+  <p id={`${id}-hint`} class="sr-only">Use the left and right arrow keys to move between testimonials.</p>
   <div class="flex items-center justify-between gap-4">
     <p class="label tabular-nums" aria-live="polite" data-status>1 / {items.length}</p>
     <div class="flex items-center gap-2">
@@ -44,7 +45,9 @@ const { items, label = 'Kind words from clients', id = 'testimonials' } = Astro.
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let index = 0;
     let userPaused = reduce;
-    let hoverPaused = false;
+    let hoverPaused = false; // pointer over the carousel
+    let focusPaused = false; // keyboard focus inside the carousel
+    let offscreen = false; // scrolled out of view
     let timer: number | undefined;
 
     const current = () => {
@@ -75,7 +78,10 @@ const { items, label = 'Kind words from clients', id = 'testimonials' } = Astro.
     };
     const schedule = () => {
       window.clearInterval(timer);
-      if (!userPaused && !hoverPaused) timer = window.setInterval(() => go(index + 1), 7000);
+      const running = !userPaused && !hoverPaused && !focusPaused && !offscreen;
+      if (running) timer = window.setInterval(() => go(index + 1), 7000);
+      // APG carousel: don't announce slide changes while it rotates on its own
+      status.setAttribute('aria-live', running ? 'off' : 'polite');
     };
 
     root.querySelector('[data-prev]')!.addEventListener('click', () => { go(index - 1); schedule(); });
@@ -89,11 +95,12 @@ const { items, label = 'Kind words from clients', id = 'testimonials' } = Astro.
     track.addEventListener('scroll', () => { window.clearTimeout(t); t = window.setTimeout(setStatus, 80); }, { passive: true });
     root.addEventListener('pointerenter', () => { hoverPaused = true; schedule(); });
     root.addEventListener('pointerleave', () => { hoverPaused = false; schedule(); });
-    root.addEventListener('focusin', () => { hoverPaused = true; schedule(); });
-    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) { hoverPaused = false; schedule(); } });
+    root.addEventListener('focusin', () => { focusPaused = true; schedule(); });
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) { focusPaused = false; schedule(); } });
     // only run while on screen
-    new IntersectionObserver(([e]) => { hoverPaused = !e!.isIntersecting; schedule(); }).observe(root);
+    new IntersectionObserver(([e]) => { offscreen = !e!.isIntersecting; schedule(); }).observe(root);
     paint();
+    schedule();
   });
 </script>
 

@@ -51,6 +51,6 @@ timeline:
     text: Open dance floor and photo ops.
 reel: debut-highlights
 package: signature
-seoTitle: Debut host in Cavite and Metro Manila · 18 roses, candles and treasures | Rosie Hosts
+seoTitle: Debut host in Cavite and Metro Manila | Rosie Hosts
 seoDescription: Warm, bubbly debut host for 18th birthdays in Cavite, Metro Manila, Tagaytay and Laguna. Cotillion, 18 roses, 18 candles and 18 treasures with zero dead air.
 ---

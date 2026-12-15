@@ -14,8 +14,8 @@ import ChevronDown from '@lucide/astro/icons/chevron-down';
 import { site } from '@/lib/site';
 import { businessSchema, ids } from '@/lib/seo';
 
-const crumbs = [{ name: 'Check my date', path: '/book' }];
-const pageUrl = new URL('/book', Astro.site).toString();
+const crumbs = [{ name: 'Check my date', path: '/book/' }];
+const pageUrl = new URL('/book/', Astro.site).toString();
 const contactPage = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
@@ -27,14 +27,14 @@ const contactPage = {
 };
 ---
 <BaseLayout
-  title="Check my date · Book a wedding, debut or events host in the Philippines | Rosie Hosts"
-  description="Check if Rosie is free on your date. Book a bubbly Taglish host for your wedding, debut, birthday or corporate event in Metro Manila, Cavite, Tagaytay and beyond. I reply within 24 hours."
+  title="Check my date · Events host Philippines | Rosie Hosts"
+  description="Check if I'm free on your date. Bubbly Taglish host for weddings, debuts, birthdays and corporate events in Manila, Cavite and Tagaytay. I reply in 24 hours."
   bookingPage
   og="book"
   breadcrumbs={crumbs}
   jsonLd={[businessSchema(), contactPage]}
 >
-  <PageHero label={`Now booking · ${site.bookingYear}`} title="Check my" accent="date." crumbs={crumbs}>
+  <PageHero label={`Now booking · ${site.bookingYear}`} title="Check my" accent="date." crumbs={crumbs} size="headline">
     <p>Tell me the when, where and what, and I'll tell you if the mic is free. Promise, it's quicker than choosing your entourage.</p>
     <ul class="mt-4 flex flex-wrap gap-2 text-small" aria-label="Good to know">
       <li class="reassure"><Clock size={18} aria-hidden="true" />I reply within 24 hours</li>
@@ -42,7 +42,7 @@ const contactPage = {
     </ul>
   </PageHero>
 
-  <section data-ground="champagne" class="pb-12 pt-8 md:pb-16 md:pt-12" aria-label="Booking form">
+  <section data-ground="champagne" class="pb-12 pt-4 md:pb-16 md:pt-8" aria-label="Booking form">
     <div class="wrap grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
       <div class="min-w-0">
         <InquiryForm />
@@ -59,7 +59,7 @@ const contactPage = {
         <summary class="flex min-h-16 items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <span class="flex flex-col">
             <span class="label">After you hit send</span>
-            <span class="font-display text-card-title text-berry-ink">What happens <em class="accent">next.</em></span>
+            <span class="font-display text-card-title text-berry-ink">What happens <em class="accent text-rose-600">next.</em></span>
           </span>
           <span class="details-icon grid size-8 flex-none place-items-center rounded-pill bg-rose-50 text-rose-600" aria-hidden="true">
             <ChevronDown size={20} />

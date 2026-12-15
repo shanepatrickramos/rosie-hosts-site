@@ -59,8 +59,11 @@ const testimonials = defineCollection({
     eventLabel: z.string(), // "Wedding · Tagaytay"
     rating: z.number().min(1).max(5).default(5),
     featured: z.boolean().default(false),
-    /** Draft sample copy. Placeholders never feed Review schema. Set false once it's a real review. */
-    placeholder: z.boolean().default(false),
+    /**
+     * Draft sample copy. Placeholders never feed Review schema. Fails safe: a file without the flag
+     * is treated as a placeholder. Set `placeholder: false` only once it's a real, confirmed review.
+     */
+    placeholder: z.boolean().default(true),
   }),
 });
 

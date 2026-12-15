@@ -105,6 +105,8 @@ import ChevronRight from '@lucide/astro/icons/chevron-right';
       if (e.target === dialog) dialog.close(); // backdrop
     });
     dialog.addEventListener('keydown', (e) => {
+      // Let native controls keep their arrow keys (e.g. seeking a self-hosted reel).
+      if ((e.target as HTMLElement).closest('video, audio, input, select, textarea')) return;
       if (e.key === 'ArrowLeft') go(-1);
       if (e.key === 'ArrowRight') go(1);
     });
