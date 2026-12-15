@@ -1,0 +1,55 @@
+---
+/**
+ * Mobile sticky bottom bar: appears once the first section (the hero) has scrolled away,
+ * and steps aside when the sign-off band or footer is on screen. Not rendered on /book.
+ */
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import { site } from '@/lib/site';
+---
+<div id="sticky-cta" class="sticky-cta fixed inset-x-0 bottom-0 z-40 md:hidden" data-ground="champagne" inert>
+  <div class="flex items-center gap-3 px-4 py-3">
+    <a href="/book" class="btn grow" data-track="cta_check_date" data-track-location="sticky">Check my date</a>
+    <a href={site.messenger} class="btn btn-outline size-12 flex-none px-0" aria-label="Message me on Messenger" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="sticky">
+      <MessageCircle size={22} aria-hidden="true" />
+    </a>
+  </div>
+</div>
+
+<script>
+  const bar = document.getElementById('sticky-cta');
+  const first = document.querySelector('#main > :first-child');
+  const enders = document.querySelectorAll('[data-sticky-end]');
+  if (bar && first && 'IntersectionObserver' in window) {
+    const visible = new Set<Element>();
+    let heroGone = false;
+    const apply = () => {
+      const show = heroGone && visible.size === 0;
+      bar.toggleAttribute('data-show', show);
+      bar.toggleAttribute('inert', !show);
+    };
+    new IntersectionObserver(([e]) => {
+      heroGone = !e!.isIntersecting && e!.boundingClientRect.top < 0;
+      apply();
+    }).observe(first);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      apply();
+    });
+    enders.forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .sticky-cta {
+    border-top: 1px solid var(--champagne-200);
+    padding-bottom: env(safe-area-inset-bottom);
+    translate: 0 110%;
+    visibility: hidden;
+    transition: translate 320ms var(--ease-out-soft), visibility 0s 320ms;
+  }
+  .sticky-cta[data-show] {
+    translate: 0 0;
+    visibility: visible;
+    transition: translate 320ms var(--ease-out-soft), visibility 0s;
+  }
+</style>

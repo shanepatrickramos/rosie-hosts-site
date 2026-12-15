@@ -1,0 +1,561 @@
+---
+/**
+ * /styleguide — every token and base component in one place (noindex).
+ * Token names, values and usage notes are read from the kit's tokens.json.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import tokens from '@/styles/tokens.json';
+import { contrast } from '@/lib/contrast';
+import { getImage } from 'astro:assets';
+
+import Logo from '@/components/ui/Logo.astro';
+import ProfileMark from '@/components/ui/ProfileMark.astro';
+import LabelPill from '@/components/ui/LabelPill.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import PhotoCard from '@/components/ui/PhotoCard.astro';
+import ReelCard from '@/components/ui/ReelCard.astro';
+import EventCard from '@/components/ui/EventCard.astro';
+import TestimonialCard from '@/components/ui/TestimonialCard.astro';
+import PackageCard from '@/components/ui/PackageCard.astro';
+import StepList from '@/components/ui/StepList.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import MessageCircle from '@lucide/astro/icons/message-circle';
+
+import onTheMic from '@/assets/photos/rosie-on-the-mic.jpg';
+import laughing from '@/assets/photos/rosie-laughing.jpg';
+import smiling from '@/assets/photos/rosie-smiling.jpg';
+
+const colors = tokens.color.tokens;
+const hex = (name: string) => colors.find((t) => t.name === name)?.value ?? '';
+const byName = (names: string[]) => names.map((n) => colors.find((t) => t.name === n)!).filter(Boolean);
+
+const colorGroups = [
+  { title: 'Brand', names: ['rosie-rose', 'champagne', 'berry-ink', 'gold', 'spotlight', 'white'] },
+  { title: 'Rose scale', names: ['rose-50', 'rose-100', 'rose-200', 'rose-300', 'rose-400', 'rose-500', 'rose-600', 'rose-700', 'rose-800', 'rose-900'] },
+  { title: 'Champagne scale', names: ['champagne-100', 'champagne-200', 'champagne-300'] },
+  { title: 'Text', names: ['text-body', 'text-soft', 'text-muted', 'text-muted-on-ink'] },
+  { title: 'Do / don’t', names: ['say', 'avoid'] },
+].map((g) => ({ ...g, tokens: byName(g.names) }));
+
+// rose-500 aliases rosie-rose in the kit
+const resolve = (name: string) => (name === 'rose-500' ? hex('rosie-rose') : hex(name));
+
+/** Every text/background pair the site uses, checked live against WCAG 2.2 AA. */
+const pairs: { fg: string; bg: string; use: string; large?: boolean }[] = [
+  { fg: 'berry-ink', bg: 'champagne', use: 'Headlines on champagne' },
+  { fg: 'text-body', bg: 'champagne', use: 'Body copy on champagne' },
+  { fg: 'text-body', bg: 'white', use: 'Body copy in cards' },
+  { fg: 'text-soft', bg: 'white', use: 'Secondary copy in cards' },
+  { fg: 'text-muted', bg: 'champagne', use: 'Quiet text, footers' },
+  { fg: 'text-muted', bg: 'white', use: 'Quiet text in cards' },
+  { fg: 'rose-600', bg: 'champagne', use: 'Labels and links on champagne' },
+  { fg: 'rose-600', bg: 'white', use: 'Labels and links in cards' },
+  { fg: 'rose-600', bg: 'rose-50', use: 'Accordion icon' },
+  { fg: 'rose-700', bg: 'rose-100', use: 'Soft pill' },
+  { fg: 'white', bg: 'rose-600', use: 'Label pill (small caps)' },
+  { fg: 'white', bg: 'rosie-rose', use: 'Primary button, 19px bold and up', large: true },
+  { fg: 'rosie-rose', bg: 'champagne', use: 'Accent word, 34px and up', large: true },
+  { fg: 'rosie-rose', bg: 'berry-ink', use: 'Accent word on ink, 34px and up', large: true },
+  { fg: 'berry-ink', bg: 'rosie-rose', use: 'Headline words on rose', large: true },
+  { fg: 'champagne', bg: 'berry-ink', use: 'Body copy on ink' },
+  { fg: 'text-muted-on-ink', bg: 'berry-ink', use: 'Quiet text on ink' },
+  { fg: 'rose-200', bg: 'berry-ink', use: 'Labels and links on ink' },
+  { fg: 'champagne-200', bg: 'berry-ink', use: 'Social icons on ink' },
+  { fg: 'berry-ink', bg: 'gold', use: 'VIP button and pill' },
+  { fg: 'berry-ink', bg: 'spotlight', use: 'Spotlight pill' },
+];
+const checked = pairs.map((p) => {
+  const ratio = contrast(resolve(p.fg), resolve(p.bg));
+  return { ...p, ratio, pass: ratio >= (p.large ? 3 : 4.5) };
+});
+
+const typeStyles = [
+  { cls: 'text-big-headline font-display', name: 'big-headline', spec: 'Fredoka Bold · 44→88px fluid · 1.0', sample: "Got a date? I've got the mic." },
+  { cls: 'text-headline font-display', name: 'headline', spec: 'Fredoka Bold · 34→46px fluid · 1.1', sample: 'Meet Rosie.' },
+  { cls: 'text-subhead font-display', name: 'subhead', spec: 'Fredoka SemiBold · 22→28px fluid · 1.25', sample: 'How booking works' },
+  { cls: 'text-card-title font-display', name: 'card-title', spec: 'Fredoka SemiBold · 19px · 1.3', sample: 'Lock it in' },
+  { cls: 'text-lead', name: 'lead', spec: 'Bricolage Regular · 17→19px fluid · 1.6', sample: 'Weddings, debuts, birthdays and corporate nights. I keep the room laughing and the program on cue.' },
+  { cls: 'text-base', name: 'base (kit: body)', spec: 'Bricolage Regular · 16px (kit 14, bumped for web) · 1.6', sample: 'Tell me your date and I’ll tell you if the mic is free. I reply within 24 hours.' },
+  { cls: 'text-base font-medium', name: 'base medium', spec: 'Bricolage Medium · 16px · 1.6', sample: 'Weekends book out fast. Message me your date.' },
+  { cls: 'text-small text-soft', name: 'small', spec: 'Bricolage Regular · 14px · 1.5', sample: 'Card descriptions and helper text sit here.' },
+  { cls: 'label', name: 'label', spec: 'Bricolage Bold · CAPS · 12px · 0.16em', sample: 'Now booking · 2027' },
+  { cls: 'text-caption text-muted', name: 'caption', spec: 'Bricolage Regular · 12px · 1.4', sample: '© Rosie Hosts by Rose Gallo' },
+];
+
+const nav = [
+  ['#rationale', 'Rationale'], ['#color', 'Color'], ['#contrast', 'Contrast'], ['#type', 'Type'], ['#space', 'Space & shape'],
+  ['#logo', 'Logo'], ['#grounds', 'Grounds'], ['#buttons', 'Buttons'], ['#labels', 'Labels'], ['#headings', 'Headings'],
+  ['#cards', 'Cards'], ['#steps', 'Steps'], ['#accordion', 'Accordion'], ['#lightbox', 'Lightbox'], ['#motion', 'Motion'],
+];
+
+const lbImages = await Promise.all(
+  [
+    { src: laughing, alt: 'Rosie laughing beside white drapes and warm fairy lights', caption: 'That laugh. Tagaytay, you were a dream.' },
+    { src: smiling, alt: 'Rosie smiling in a blush off-shoulder top at a reception', caption: 'Five minutes before the grand entrance.' },
+    { src: onTheMic, alt: 'Rosie on stage with a mic and cue cards, gold drapes behind her', caption: 'Mic in hand, program on cue.' },
+  ].map(async (p) => ({ ...p, full: await getImage({ src: p.src, width: p.src.width, format: 'webp' }) })),
+);
+
+const faq = [
+  { q: 'How far ahead should I book?', a: '<p>As soon as you have a date. Weekends from November to February go first, so message me even if the venue is still a maybe.</p>' },
+  { q: 'Do you host in Taglish?', a: '<p>Yes! English, Filipino or Taglish. I read the room and match your crowd, lola included.</p>' },
+  { q: 'Do you work with my coordinator?', a: '<p>Always. I sync with your coordinator before the event so the program runs on one script.</p>' },
+];
+---
+<BaseLayout title="Styleguide · #RosieHosts design system" description="Every brand token and base component for the Rosie Hosts website." noindex>
+  <!-- Intro -->
+  <section class="section-y" data-ground="champagne">
+    <div class="wrap flex flex-col gap-8">
+      <div class="p-4"><Logo width={180} loading="eager" /></div>
+      <SectionHeading as="h1" size="big" label="Design system · v1" title="The #RosieHosts" accent="styleguide.">
+        <p>Every token and base component the site is built from, straight from the brand kit. If it isn't on this page, it doesn't go on the site.</p>
+      </SectionHeading>
+      <nav aria-label="Styleguide sections" class="flex flex-wrap gap-2">
+        {nav.map(([href, text]) => (
+          <a href={href} class="pill pill-soft min-h-tap px-4 hover:bg-rose-200">{text}</a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <!-- Rationale -->
+  <section id="rationale" class="section-y border-t border-champagne-200" data-ground="white">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="00 · Rationale" title="How it's" accent="built." />
+      <div class="grid gap-6 md:grid-cols-3">
+        <article class="flex flex-col gap-2">
+          <h3 class="text-subhead">Layout grid</h3>
+          <p class="text-soft">Mobile-first. 4 columns with 16px gutters on phones, 12 columns from 768px, in a 1200px content well (gutters 16 → 24 → 32 → 64). Sections alternate flat grounds (champagne by day, berry-ink for the evening stage) with 48px of air on phones and 64px from tablet up. Only the kit's eight spacing steps exist.</p>
+        </article>
+        <article class="flex flex-col gap-2">
+          <h3 class="text-subhead">Type scale</h3>
+          <p class="text-soft">Three voices: Fredoka shouts, Bricolage talks, Instrument Serif winks (one or two words, never more). Headlines are fluid with <code>clamp()</code> (44→88px and 34→46px) so nothing jumps between breakpoints. Body is 16px, up from the kit's 14, set in rem so zoom is respected.</p>
+        </article>
+        <article class="flex flex-col gap-2">
+          <h3 class="text-subhead">Motion</h3>
+          <p class="text-soft">Stickers, not slides. Buttons peel on hover and stick down on press, labels tilt, cards lift on a hard edge. One quiet scroll reveal, 500ms or less, transform and opacity only. With reduced motion on, everything simply appears.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Color -->
+  <section id="color" class="section-y" data-ground="champagne">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="01 · Color" title="Rose is the" accent="hero.">
+        <p>About 50% champagne, 25% rose, 20% berry-ink, 5% gold. One rose call-to-action per section. Gold is VIP only.</p>
+      </SectionHeading>
+      {colorGroups.map((group) => (
+        <div class="flex flex-col gap-3">
+          <h3 class="text-card-title">{group.title}</h3>
+          <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {group.tokens.map((t) => (
+              <li class="card flex flex-col overflow-hidden">
+                <div class="h-16 border-b border-champagne-200" style={`background:var(--${t.name})`}></div>
+                <div class="flex flex-col gap-1 p-3">
+                  <code class="text-small font-medium text-berry-ink">{t.name}</code>
+                  <code class="text-caption text-muted">{resolve(t.name).toLowerCase()}</code>
+                  <p class="text-caption text-muted">{t.usage}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Contrast -->
+  <section id="contrast" class="section-y border-t border-champagne-200" data-ground="white">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="02 · Contrast" title="Readable from the back" accent="row.">
+        <p>Every text and background pair used on the site, calculated live from the tokens against WCAG 2.2 AA (4.5:1, or 3:1 for large text).</p>
+      </SectionHeading>
+      <div class="overflow-x-auto rounded-lg border border-champagne-200">
+        <table class="w-full min-w-[40rem] border-collapse text-left text-small">
+          <thead>
+            <tr class="border-b border-champagne-300 text-muted">
+              <th scope="col" class="p-3 font-bold">Sample</th>
+              <th scope="col" class="p-3 font-bold">Text</th>
+              <th scope="col" class="p-3 font-bold">Ground</th>
+              <th scope="col" class="p-3 font-bold">Used for</th>
+              <th scope="col" class="p-3 font-bold">Ratio</th>
+              <th scope="col" class="p-3 font-bold">AA</th>
+            </tr>
+          </thead>
+          <tbody>
+            {checked.map((p) => (
+              <tr class="border-b border-champagne-200 last:border-0">
+                <td class="p-3">
+                  <span
+                    class:list={['inline-block rounded-sm px-3 py-1', p.large ? 'font-display text-card-title font-bold' : 'text-small font-medium']}
+                    style={`color:var(--${p.fg});background:var(--${p.bg});outline:1px solid var(--champagne-200)`}
+                  >Aa Rosie</span>
+                </td>
+                <td class="p-3"><code>{p.fg}</code></td>
+                <td class="p-3"><code>{p.bg}</code></td>
+                <td class="p-3 text-soft">{p.use}</td>
+                <td class="p-3 font-medium tabular-nums">{p.ratio.toFixed(1)}:1</td>
+                <td class="p-3">
+                  <span class:list={['font-bold', p.pass ? 'text-berry-ink' : 'text-avoid']}>{p.pass ? (p.large ? 'Pass · large' : 'Pass') : 'Fail'}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="max-w-prose text-small text-muted">Two deliberate rules follow from this table: rose buttons never go below 19px bold, and small label pills are filled with <code>rose-600</code> rather than <code>rosie-rose</code>, so 12px white caps clear 4.5:1.</p>
+    </div>
+  </section>
+
+  <!-- Type -->
+  <section id="type" class="section-y" data-ground="champagne">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="03 · Type" title="Bubbly on top, easy" accent="underneath." />
+      <div class="card divide-y divide-champagne-200">
+        {typeStyles.map((s) => (
+          <div class="grid gap-2 p-6 md:grid-cols-[14rem_1fr] md:gap-6">
+            <div class="flex flex-col gap-1">
+              <code class="text-small font-medium text-berry-ink">{s.name}</code>
+              <span class="text-caption text-muted">{s.spec}</span>
+            </div>
+            <p class:list={[s.cls, s.cls.includes('font-display') && 'text-berry-ink']}>{s.sample}</p>
+          </div>
+        ))}
+        <div class="grid gap-2 p-6 md:grid-cols-[14rem_1fr] md:gap-6">
+          <div class="flex flex-col gap-1">
+            <code class="text-small font-medium text-berry-ink">accent</code>
+            <span class="text-caption text-muted">Instrument Serif Italic · rosie-rose · 1–2 words, usually last · never in paragraphs</span>
+          </div>
+          <p class="font-display text-headline text-berry-ink">Let's make it <em class="accent">memorable.</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Space & shape -->
+  <section id="space" class="section-y border-t border-champagne-200" data-ground="white">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="04 · Space & shape" title="Pills, hard edges, a 4° " accent="tilt." />
+      <div class="grid gap-8 lg:grid-cols-2">
+        <div class="flex flex-col gap-3">
+          <h3 class="text-card-title">Spacing (the only 8 steps)</h3>
+          <ul class="flex flex-col gap-2">
+            {tokens.spacing.tokens.map((t) => (
+              <li class="grid grid-cols-[6rem_3rem_1fr] items-center gap-3 text-small">
+                <code class="font-medium text-berry-ink">{t.name}</code>
+                <span class="text-muted">{t.value}</span>
+                <span class="block h-4 rounded-sm bg-rose-300" style={`width:var(--${t.name})`}></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="flex flex-col gap-3">
+          <h3 class="text-card-title">Radius</h3>
+          <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {tokens.radius.tokens.map((t) => (
+              <li class="flex flex-col gap-2 text-small">
+                <span class="block h-16 border border-rose-300 bg-rose-50" style={`border-radius:${t.value}`}></span>
+                <code class="font-medium text-berry-ink">{t.name}</code>
+                <span class="text-caption text-muted">{t.value}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="flex flex-col gap-3 lg:col-span-2">
+          <h3 class="text-card-title">Sticker edges (never a blurred shadow) and tilt</h3>
+          <ul class="grid gap-3 sm:grid-cols-3">
+            <li class="flex flex-col items-center gap-4 rounded-lg bg-champagne p-8" data-ground="champagne">
+              <span class="tilt rounded-pill bg-rosie-rose px-6 py-3 font-display text-card-title font-bold text-white shadow-sticker">On light</span>
+              <code class="text-caption text-muted">sticker-edge · rose-700</code>
+            </li>
+            <li class="flex flex-col items-center gap-4 rounded-lg p-8" data-ground="rose">
+              <span class="tilt rounded-pill bg-white px-6 py-3 font-display text-card-title font-bold text-rose-600 shadow-sticker-on-rose">On rose</span>
+              <code class="pill pill-white normal-case tracking-normal">sticker-edge-on-rose · rose-800</code>
+            </li>
+            <li class="flex flex-col items-center gap-4 rounded-lg p-8" data-ground="ink">
+              <span class="tilt rounded-pill bg-rosie-rose px-6 py-3 font-display text-card-title font-bold text-white shadow-sticker-on-dark">On dark</span>
+              <code class="text-caption text-muted-on-ink">sticker-edge-on-dark · rose-900</code>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Logo -->
+  <section id="logo" class="section-y" data-ground="champagne">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="05 · Logo" title="The" accent="sticker.">
+        <p>Only the kit PNGs. Minimum 120px wide, clear space the height of the pill, never retyped, recolored, stretched or faded. Every page ends on it.</p>
+      </SectionHeading>
+      <ul class="grid gap-3 md:grid-cols-3">
+        <li class="flex flex-col items-center gap-6 rounded-lg border border-champagne-200 bg-white p-12">
+          <Logo ground="light" width={200} />
+          <code class="text-caption text-muted">rosiehosts-logo.png · champagne or white</code>
+        </li>
+        <li class="flex flex-col items-center gap-6 rounded-lg p-12" data-ground="rose">
+          <Logo ground="rose" width={200} />
+          <code class="pill pill-white normal-case tracking-normal">-on-rose.png · rose grounds</code>
+        </li>
+        <li class="flex flex-col items-center gap-6 rounded-lg p-12" data-ground="ink">
+          <Logo ground="dark" width={200} />
+          <code class="text-caption text-muted-on-ink">-on-dark.png · berry-ink or photos</code>
+        </li>
+      </ul>
+      <div class="flex flex-wrap items-center gap-6">
+        <ProfileMark size={64} />
+        <ProfileMark size={40} />
+        <ProfileMark size={32} />
+        <p class="max-w-prose text-small text-soft">The profile mark covers the favicon, apple-touch-icon and any spot narrower than 120px. Minimum 32px.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grounds -->
+  <section id="grounds" class="section-y border-t border-champagne-200" data-ground="white">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="06 · Grounds" title="Day, evening," accent="spotlight.">
+        <p>A section sets <code>data-ground</code> once. Headings, labels, links, focus rings and sticker edges inside it adapt on their own.</p>
+      </SectionHeading>
+      <div class="grid gap-3 md:grid-cols-3">
+        {(['champagne', 'ink', 'rose'] as const).map((g) => (
+          <div class="flex flex-col items-start gap-4 rounded-lg border border-champagne-200 p-6" data-ground={g}>
+            <span class="label">Now booking · 2027</span>
+            <h3 class="text-headline">Got a date? I've got <em class="accent">the mic.</em></h3>
+            {g !== 'rose' && <p>Weekends book out fast. Message me your date.</p>}
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              {g === 'rose' ? <StickerButton variant="white">Check my date</StickerButton> : <StickerButton>Check my date</StickerButton>}
+              {g !== 'rose' && <ArrowLink href="#grounds">Watch me host</ArrowLink>}
+            </div>
+            <code class:list={['text-caption', g === 'rose' ? 'pill pill-white normal-case tracking-normal' : 'text-(--g-muted)']}>data-ground="{g}"</code>
+          </div>
+        ))}
+      </div>
+      <p class="max-w-prose text-small text-muted">Rose grounds carry a headline and one button only. Body copy never sits on rose (white on rose is 4.4:1, large text only).</p>
+    </div>
+  </section>
+
+  <!-- Buttons -->
+  <section id="buttons" class="section-y" data-ground="champagne">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="07 · Buttons" title="Peel, press," accent="stick.">
+        <p>Hover to peel, press to stick. Sentence case, always. Tab through them to see the focus ring.</p>
+      </SectionHeading>
+      <div class="grid gap-3 lg:grid-cols-2">
+        <div class="card flex flex-col gap-6 p-6">
+          <h3 class="text-card-title">On light</h3>
+          <div class="flex flex-wrap items-center gap-4">
+            <StickerButton>Check my date</StickerButton>
+            <StickerButton variant="outline"><MessageCircle slot="icon" size={20} aria-hidden="true" />Message me on Messenger</StickerButton>
+            <StickerButton variant="outline">See packages</StickerButton>
+          </div>
+          <div class="flex flex-wrap items-center gap-4">
+            <StickerButton size="lg">Check my date</StickerButton>
+            <StickerButton disabled>Sending…</StickerButton>
+            <ArrowLink href="#buttons">Watch me host</ArrowLink>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 border-t border-champagne-200 pt-6">
+            <StickerButton variant="gold">Check my date</StickerButton>
+            <p class="text-small text-muted">Gold: the VIP package only.</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div class="flex grow flex-col gap-6 rounded-lg p-6" data-ground="ink">
+            <h3 class="text-card-title">On berry-ink</h3>
+            <div class="flex flex-wrap items-center gap-4">
+              <StickerButton>Check my date</StickerButton>
+              <StickerButton variant="outline">See packages</StickerButton>
+              <ArrowLink href="#buttons">Watch me host</ArrowLink>
+            </div>
+          </div>
+          <div class="flex grow flex-col gap-6 rounded-lg p-6" data-ground="rose">
+            <h3 class="text-subhead font-bold">On rose</h3>
+            <div class="flex flex-wrap items-center gap-4">
+              <StickerButton variant="white">Check my date</StickerButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Labels -->
+  <section id="labels" class="section-y border-t border-champagne-200" data-ground="white">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="08 · Labels" title="Small caps, big" accent="energy." />
+      <div class="flex flex-wrap items-center gap-6">
+        <LabelPill>01 · About</LabelPill>
+        <LabelPill variant="rose">Wedding · Tagaytay</LabelPill>
+        <LabelPill variant="rose" tilt>Now booking · 2027</LabelPill>
+        <LabelPill variant="soft">Debut</LabelPill>
+        <LabelPill variant="ink">Corporate</LabelPill>
+        <LabelPill variant="gold" tilt>VIP</LabelPill>
+        <LabelPill variant="spotlight">New reel</LabelPill>
+      </div>
+      <div class="flex flex-wrap items-center gap-6 rounded-lg p-6" data-ground="rose">
+        <LabelPill>Now booking · 2027</LabelPill>
+        <LabelPill variant="white" tilt>Birthday · Cavite</LabelPill>
+      </div>
+      <div class="flex flex-wrap items-center gap-6 rounded-lg p-6" data-ground="ink">
+        <LabelPill>02 · Reels</LabelPill>
+        <LabelPill variant="rose" tilt>Debut · Laguna</LabelPill>
+      </div>
+    </div>
+  </section>
+
+  <!-- Headings -->
+  <section id="headings" class="section-y" data-ground="champagne">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="09 · Section heading" title="Meet" accent="Rosie.">
+        <p>Label, headline, one accent word, optional lead. The component throws a build error if the accent runs past two words.</p>
+      </SectionHeading>
+      <div class="rounded-lg p-8" data-ground="ink">
+        <SectionHeading align="center" label="Kind words" title="Grabe, that first" accent="dance!">
+          <p>Centered, on the evening-stage ground.</p>
+        </SectionHeading>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cards -->
+  <section id="cards" class="section-y border-t border-champagne-200" data-ground="champagne">
+    <div class="wrap flex flex-col gap-12">
+      <SectionHeading label="10 · Cards" title="Everything in its" accent="frame." />
+
+      <div class="flex flex-col gap-4">
+        <h3 class="text-card-title">EventCard (hover: lifts on a hard edge, label tilts)</h3>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <EventCard href="#cards" label="Weddings" title="Weddings" promise="Your love story, told with a mic and a lot of kilig." image={laughing} alt="Rosie laughing at a wedding reception" />
+          <EventCard href="#cards" label="Debuts" title="Debuts" promise="18 roses, 18 candles, zero dead air." image={smiling} alt="Rosie smiling beside white florals" />
+          <EventCard href="#cards" label="Birthdays" title="Birthdays" promise="From first birthdays to fabulous 60ths, everyone plays." image={laughing} alt="Rosie laughing under fairy lights" position="center 30%" />
+          <EventCard href="#cards" label="Corporate" title="Corporate" promise="On script, on time, and still fun. Yes, even the raffle." image={onTheMic} alt="Rosie hosting a corporate launch with mic and cue cards" position="center 20%" />
+        </div>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-2">
+        <div class="flex flex-col gap-4">
+          <h3 class="text-card-title">PhotoCard (text lives on the bottom fade)</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <PhotoCard src={laughing} alt="Rosie laughing beside white drapes and warm lights" label="Wedding · Tagaytay" title="Event recap" />
+            <PhotoCard src={smiling} alt="Rosie smiling at a reception, florals behind her" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-4">
+          <h3 class="text-card-title">ReelCard (9:16, opens the lightbox)</h3>
+          <div class="grid grid-cols-3 gap-3">
+            <ReelCard poster={onTheMic} posterAlt="Rosie on stage with a mic" title="Launch night" label="Corporate" group="sg-reels" />
+            <ReelCard poster={laughing} posterAlt="Rosie laughing at a reception" title="Debut highlights" label="Debut" group="sg-reels" position="center 30%" />
+            <ReelCard poster={smiling} posterAlt="Rosie smiling at a reception" title="That entrance" label="Wedding" group="sg-reels" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <h3 class="text-card-title">TestimonialCard (sample copy, real reviews only on the live site)</h3>
+        <div class="grid gap-3 md:grid-cols-3">
+          <TestimonialCard quote="Rosie made our reception feel like one big barkada night. Even our titos joined the games!" name="{{TODO: client name}}" event="Wedding · Tagaytay" />
+          <TestimonialCard quote="The 18 roses ran so smoothly, and she had my daughter laughing the whole time." name="{{TODO: client name}}" event="Debut · Cavite" />
+          <TestimonialCard quote="Professional, bilingual and right on cue. The awards night finished on time for once." name="{{TODO: client name}}" event="Corporate · Makati" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <h3 class="text-card-title">PackageCard (one rose CTA in the row, gold on VIP only)</h3>
+        <div class="grid gap-6 pt-4 md:grid-cols-3 md:gap-3">
+          <PackageCard
+            name="Essentials"
+            tagline="Me, a mic and a program that flows."
+            hours="Up to 3 hours of hosting"
+            priceFrom="₱{{TODO}}"
+            inclusions={['Pre-event call', 'Program script', 'Coordination with your coordinator', 'English, Filipino or Taglish']}
+            href="/book?package=essentials"
+          />
+          <PackageCard
+            variant="featured"
+            badge="Most booked"
+            name="Signature"
+            tagline="The full #RosieHosts night, games and all."
+            hours="Up to 5 hours of hosting"
+            priceFrom="₱{{TODO}}"
+            inclusions={['Everything in Essentials', 'Custom games and prize cues', 'Entourage and VIP intros', 'Planner and supplier sync']}
+            href="/book?package=signature"
+          />
+          <PackageCard
+            variant="gold"
+            badge="VIP"
+            name="VIP"
+            tagline="I'm with you from rehearsal to last song."
+            hours="Full event coverage"
+            priceFrom="₱{{TODO}}"
+            inclusions={['Everything in Signature', 'Rehearsal attendance', 'Fully custom script and games', 'Priority date hold']}
+            href="/book?package=vip"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps -->
+  <section id="steps" class="section-y" data-ground="ink">
+    <div class="wrap flex flex-col gap-12">
+      <SectionHeading label="11 · Step list" title="How booking" accent="works." />
+      <StepList
+        steps={[
+          { title: 'Check my date', text: 'Tell me the when and where. I reply within 24 hours.' },
+          { title: 'Quick call', text: 'A short chat about your crowd, your program and your must-haves.' },
+          { title: 'Lock it in', text: 'A deposit saves your date. Then I start on your script.' },
+        ]}
+      />
+    </div>
+  </section>
+
+  <!-- Accordion -->
+  <section id="accordion" class="section-y" data-ground="champagne">
+    <div class="wrap grid gap-8 lg:grid-cols-[1fr_2fr]">
+      <SectionHeading label="12 · Accordion" title="Quick" accent="answers.">
+        <p>Native <code>details</code>, so it works with a keyboard, a screen reader and no JavaScript.</p>
+      </SectionHeading>
+      <Accordion items={faq} name="sg-faq" />
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <section id="lightbox" class="section-y border-t border-champagne-200" data-ground="white">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="13 · Lightbox" title="Up" accent="close.">
+        <p>Tap a photo. Arrow keys move through the set, Esc closes, and focus lands back where you were.</p>
+      </SectionHeading>
+      <ul class="grid grid-cols-3 gap-3 md:max-w-prose">
+        {lbImages.map((p) => (
+          <li>
+            <a href={p.full.src} class="block rounded-lg" data-lb-src={p.full.src} data-lb-type="image" data-lb-alt={p.alt} data-lb-caption={p.caption} data-lb-group="sg-photos">
+              <PhotoCard src={p.src} alt={p.alt} ratio="3/4" sizes="(min-width: 48rem) 13rem, 33vw" widths={[160, 240, 320, 480]} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Motion -->
+  <section id="motion" class="section-y" data-ground="champagne">
+    <div class="wrap flex flex-col gap-8">
+      <SectionHeading label="14 · Motion" title="Stickers, not" accent="slides." />
+      <ul class="grid gap-3 md:grid-cols-3">
+        {[
+          { t: 'Reveal', d: 'data-reveal: fade up 16px, 500ms, staggered 70ms. Once only.' },
+          { t: 'Sticker pop', d: 'data-reveal="sticker": the logo lands with a small overshoot.' },
+          { t: 'Reduced motion', d: 'All of it switches off. Content is visible from the first paint.' },
+        ].map((m, i) => (
+          <li class="card flex flex-col gap-2 p-6" data-reveal style={`--reveal-i:${i}`}>
+            <h3 class="text-card-title">{m.t}</h3>
+            <p class="text-small text-soft">{m.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

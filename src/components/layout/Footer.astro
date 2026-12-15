@@ -1,0 +1,68 @@
+---
+import ProfileMark from '@/components/ui/ProfileMark.astro';
+import Logo from '@/components/ui/Logo.astro';
+import MapPin from '@lucide/astro/icons/map-pin';
+import { site } from '@/lib/site';
+const year = new Date().getFullYear();
+---
+<footer data-ground="ink" data-sticky-end class="border-t border-(--g-line)">
+  <div class="wrap grid gap-8 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div class="flex flex-col items-start gap-4">
+      <ProfileMark size={48} />
+      <p class="max-w-[28ch] text-base text-champagne-200">I'm Rosie. I host weddings, debuts, birthdays and corporate events, and I'd love to host yours.</p>
+    </div>
+    <nav aria-label="Footer">
+      <h2 class="label">Quick links</h2>
+      <ul class="mt-2 flex flex-col">
+        {site.nav.map((item) => (
+          <li><a href={item.href} class="footer-link">{item.label}</a></li>
+        ))}
+        <li><a href="/book" class="footer-link">Check my date</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2 class="label">Where I host</h2>
+      <ul class="mt-2 flex flex-col text-champagne-200">
+        {site.areas.map((area) => <li class="flex min-h-8 items-center gap-2"><MapPin size={16} aria-hidden="true" class="text-rose-300" />{area}</li>)}
+        <li class="flex min-h-8 items-center gap-2 font-medium text-white">Somewhere else? I travel.</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="label">Say hi</h2>
+      <ul class="mt-2 flex flex-col">
+        <li><a href={site.messenger} class="footer-link" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="footer">Message me on Messenger</a></li>
+        <li><a href={site.instagram} class="footer-link" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href={site.facebook} class="footer-link" target="_blank" rel="noopener">Facebook</a></li>
+        <li class="flex min-h-tap items-center text-champagne-200">{site.email}</li>
+        <li class="flex min-h-tap items-center text-champagne-200">{site.phone}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-(--g-line)">
+    <div class="wrap flex flex-col gap-6 py-8 text-small text-muted-on-ink sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-1">
+        <p>© {year} Rosie Hosts by Rose Gallo. {site.hashtag} {site.handle}</p>
+        <p><a href="/privacy" class="footer-link inline-flex">Privacy</a></p>
+      </div>
+      <!-- every page ends on the sticker -->
+      <a href="/" class="block self-start rounded-pill p-2 sm:self-auto" aria-label="Rosie Hosts home"><Logo ground="dark" width={128} /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--champagne-200);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: color 150ms, text-decoration-color 150ms;
+  }
+  .footer-link:hover {
+    color: var(--white);
+    text-decoration-color: var(--rose-300);
+  }
+</style>

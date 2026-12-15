@@ -1,0 +1,83 @@
+---
+import '@/styles/global.css';
+import SignOff from '@/components/layout/SignOff.astro';
+import Lightbox from '@/components/ui/Lightbox.astro';
+import Header from '@/components/layout/Header.astro';
+import MobileMenu from '@/components/layout/MobileMenu.astro';
+import StickyCta from '@/components/layout/StickyCta.astro';
+import Footer from '@/components/layout/Footer.astro';
+import tokens from '@/styles/tokens.json';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** hide the CTA in the sign-off band (e.g. on /book) */
+  signOffCta?: boolean;
+  /** header starts transparent over a full-bleed hero photo */
+  overlayHeader?: boolean;
+  /** booking page: no header pill, no sticky bar */
+  bookingPage?: boolean;
+}
+const { title, description, noindex = false, signOffCta = true, overlayHeader = false, bookingPage = false } = Astro.props;
+const themeColor = tokens.color.tokens.find((t) => t.name === 'champagne')?.value;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en-PH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content={themeColor} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/Fredoka-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/BricolageGrotesque-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main" class="btn btn-ink sr-only-focusable">Skip to content</a>
+    <Header overlay={overlayHeader} hideCta={bookingPage} />
+    <main id="main" tabindex="-1" class:list={['outline-none', !overlayHeader && 'pt-16 lg:pt-[72px]']}>
+      <slot />
+    </main>
+    <SignOff showCta={signOffCta && !bookingPage} />
+    <Footer />
+    <MobileMenu />
+    {!bookingPage && <StickyCta />}
+    <Lightbox />
+    <script>
+      import { track, type TrackEvent } from '@/lib/track';
+
+      // Reveal on scroll (CSS does the motion; reduced-motion users never get the hidden state).
+      const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.1 },
+        );
+        targets.forEach((t) => io.observe(t));
+      } else {
+        targets.forEach((t) => t.classList.add('is-in'));
+      }
+
+      // Declarative tracking: <a data-track="cta_check_date" data-track-location="hero">
+      document.addEventListener('click', (e) => {
+        const el = (e.target as HTMLElement).closest<HTMLElement>('[data-track]');
+        if (!el?.dataset.track) return;
+        track(el.dataset.track as TrackEvent, { location: el.dataset.trackLocation ?? null, path: location.pathname });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,300 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import EventCard from '@/components/ui/EventCard.astro';
+import ReelCard from '@/components/ui/ReelCard.astro';
+import PackageCard from '@/components/ui/PackageCard.astro';
+import StepList from '@/components/ui/StepList.astro';
+import TestimonialCarousel from '@/components/ui/TestimonialCarousel.astro';
+import Instagram from '@/components/icons/Instagram.astro';
+import { site } from '@/lib/site';
+
+import heroPhoto from '@/assets/photos/rosie-on-the-mic.jpg';
+import meetPhoto from '@/assets/photos/rosie-laughing.jpg';
+
+const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
+const events = (await getCollection('events')).sort(byOrder);
+const reels = (await getCollection('reels', (r) => r.data.featured)).sort(byOrder).slice(0, 6);
+const packages = (await getCollection('packages')).sort(byOrder);
+const testimonials = (await getCollection('testimonials', (t) => t.data.featured)).sort(byOrder);
+const wall = await Promise.all(
+  (await getCollection('gallery', (g) => g.data.wall)).sort(byOrder).slice(0, 6).map(async (g) => ({
+    ...g.data,
+    id: g.id,
+    full: await getImage({ src: g.data.image, width: Math.min(1280, g.data.image.width), format: 'webp' }),
+  })),
+);
+---
+<BaseLayout
+  title="Rosie Hosts · Wedding, debut and events host in the Philippines"
+  description="I'm Rose Gallo, a bubbly Taglish emcee for weddings, debuts, birthdays and corporate events in Metro Manila, Cavite, Tagaytay and beyond. Check if your date is free."
+  overlayHeader
+>
+  <!-- 1 · Hero -->
+  <section class="hero relative isolate overflow-hidden" data-ground="ink" aria-labelledby="hero-title">
+    <div class="hero-photo">
+      <Picture
+        src={heroPhoto}
+        alt="Rosie on stage, mic and cue cards in hand, smiling at the crowd in front of gold drapes"
+        formats={['avif', 'webp']}
+        widths={[400, 640, 853]}
+        sizes="(min-width: 64rem) 50vw, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="h-full w-full object-cover"
+        style="object-position:center 18%"
+      />
+      <div class="hero-fade"></div>
+    </div>
+    <div class="wrap hero-copy relative" data-ground="photo">
+      <div class="flex max-w-[36rem] flex-col items-start gap-4">
+        <p class="pill tilt">Now booking · {site.bookingYear}</p>
+        <h1 id="hero-title" class="text-big-headline">Got a date? I've got <em class="accent">the mic.</em></h1>
+        <p class="text-lead text-champagne">I'm Rosie, your host for weddings, debuts, birthdays and corporate nights. I keep the room laughing and the program right on cue.</p>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
+          <StickerButton href="/book" size="lg" track="cta_check_date" data-track-location="hero">Check my date</StickerButton>
+          <ArrowLink href="#reels" class="text-white">Watch me host</ArrowLink>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Trust strip -->
+  <section data-ground="white" class="border-b border-champagne-200" aria-label="Rosie in numbers">
+    <ul class="wrap grid grid-cols-2 gap-y-6 py-8 md:grid-cols-4 md:py-12">
+      {site.stats.map((s, i) => (
+        <li class:list={['flex flex-col gap-1 border-champagne-200 px-4 text-center', i % 2 === 1 && 'border-l', i === 2 && 'md:border-l']} data-reveal style={`--reveal-i:${i}`}>
+          <span class="font-display text-headline font-bold text-berry-ink">{s.value}</span>
+          <span class="label">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 3 · What I host -->
+  <section data-ground="champagne" class="section-y" aria-labelledby="host-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <SectionHeading id="host-title" label="01 · Events" title="What I" accent="host.">
+          <p>Four kinds of celebrations, one rule: nobody sits through a boring program.</p>
+        </SectionHeading>
+        <ArrowLink href="/events" class="flex-none">All events</ArrowLink>
+      </div>
+      <ul class="grid gap-x-3 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        {events.map((e, i) => (
+          <li data-reveal style={`--reveal-i:${i}`}>
+            <EventCard href={`/events/${e.id}`} label={e.data.cardLabel} title={e.data.title} promise={e.data.promise} image={e.data.image} alt={e.data.imageAlt} position={e.data.imagePosition} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 · Meet Rosie -->
+  <section data-ground="white" class="section-y" aria-labelledby="meet-title">
+    <div class="wrap grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
+      <div class="relative mx-auto w-full max-w-[28rem] md:mx-0" data-reveal>
+        <div class="overflow-hidden rounded-lg bg-champagne-200" style="aspect-ratio:4/5">
+          <Picture
+            src={meetPhoto}
+            alt="Rosie laughing beside white drapes and warm globe lights"
+            formats={['avif', 'webp']}
+            widths={[360, 540, 720, 960]}
+            sizes="(min-width: 48rem) 28rem, 100vw"
+            loading="lazy"
+            class="h-full w-full object-cover"
+            style="object-position:center 30%"
+          />
+        </div>
+        <p class="meet-sticker tilt absolute -bottom-4 right-4 rounded-pill bg-rosie-rose px-6 py-3 font-display text-card-title font-bold text-white shadow-sticker">Hi, I'm Rosie!</p>
+      </div>
+      <div class="flex flex-col items-start gap-6">
+        <SectionHeading id="meet-title" label="02 · About" title="Meet" accent="Rosie." />
+        <div class="flex max-w-prose flex-col gap-4 text-lead text-body">
+          <p>I'm Rose, but everyone calls me Rosie. I've spent {'{{TODO: years}}'} years on the mic, turning nervous couples, shy debutantes and very serious CEOs into the life of their own party.</p>
+          <p>I talk to your guests like friends, in English, Filipino or Taglish, and I keep a close eye on the clock so your program never drags. Your coordinator gets a teammate, and you get to actually enjoy the night.</p>
+        </div>
+        <ArrowLink href="/about">More about me</ArrowLink>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Reels -->
+  <section id="reels" data-ground="ink" class="section-y" aria-labelledby="reels-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <SectionHeading id="reels-title" label="03 · Reels" title="Watch me" accent="host.">
+          <p>The fastest way to know if we click. Tap a reel, sound on.</p>
+        </SectionHeading>
+        <ArrowLink href="/gallery#reels" class="flex-none">More reels</ArrowLink>
+      </div>
+      <ul class="reels-row -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0">
+        {reels.map((r, i) => (
+          <li class="w-[62%] flex-none snap-start sm:w-[40%] md:w-auto" data-reveal style={`--reveal-i:${i}`}>
+            <ReelCard poster={r.data.poster} posterAlt={r.data.posterAlt} title={r.data.title} label={r.data.label} src={r.data.src} kind={r.data.kind} position={r.data.posterPosition} group="home-reels" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 · How booking works -->
+  <section data-ground="champagne" class="section-y" aria-labelledby="how-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <SectionHeading id="how-title" label="04 · Booking" title="How booking" accent="works.">
+        <p>Three easy steps, and the first one takes about two minutes.</p>
+      </SectionHeading>
+      <StepList
+        steps={[
+          { title: 'Check my date', text: 'Tell me the when, where and what. I reply within 24 hours to say if the mic is free.' },
+          { title: 'Quick call', text: 'A short chat about your crowd, your program and your must-haves. No pressure, promise.' },
+          { title: 'Lock it in', text: 'A deposit saves your date. Then I get to work on your script and games.' },
+        ]}
+      />
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <StickerButton href="/book" track="cta_check_date" data-track-location="how">Check my date</StickerButton>
+        <a href={site.messenger} class="link-arrow" target="_blank" rel="noopener" data-track="messenger_click" data-track-location="how">Or message me on Messenger</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Testimonials -->
+  <section data-ground="white" class="section-y overflow-hidden" aria-labelledby="words-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <SectionHeading id="words-title" label="05 · Kind words" title="Grabe, the" accent="reviews." />
+        <ArrowLink href="/reviews" class="flex-none">Read them all</ArrowLink>
+      </div>
+      <TestimonialCarousel items={testimonials.map((t) => t.data)} />
+    </div>
+  </section>
+
+  <!-- 8 · Packages teaser -->
+  <section data-ground="champagne" class="section-y" aria-labelledby="pkg-title">
+    <div class="wrap flex flex-col gap-12">
+      <SectionHeading id="pkg-title" label="06 · Packages" title="Pick your" accent="program.">
+        <p>Every package comes with a pre-event call, a script written for your crowd and a host who works with your coordinator.</p>
+      </SectionHeading>
+      <ul class="grid gap-8 md:grid-cols-3 md:gap-3 lg:gap-6">
+        {packages.map((p, i) => (
+          <li data-reveal style={`--reveal-i:${i}`}>
+            <PackageCard {...p.data} href={`/book?package=${p.id}`} />
+          </li>
+        ))}
+      </ul>
+      <div class="flex justify-center">
+        <StickerButton href="/packages" variant="outline">See packages</StickerButton>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · #RosieHosts wall -->
+  <section data-ground="white" class="section-y" aria-labelledby="wall-title">
+    <div class="wrap flex flex-col gap-8 md:gap-12">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <SectionHeading id="wall-title" label="07 · The wall" title="Spotted at" accent="#RosieHosts.">
+          <p>Tag #RosieHosts and {site.handle} on your posts, and you might end up here.</p>
+        </SectionHeading>
+        <a href={site.instagram} target="_blank" rel="noopener" class="link-arrow flex-none"><Instagram size={20} />Follow on Instagram</a>
+      </div>
+      <ul class="wall grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
+        {wall.map((g, i) => (
+          <li data-reveal style={`--reveal-i:${i % 3}`}>
+            <a
+              href={g.full.src}
+              class="wall-item group relative block overflow-hidden rounded-lg bg-champagne-200"
+              data-lb-src={g.full.src}
+              data-lb-type="image"
+              data-lb-alt={g.alt}
+              data-lb-caption={g.caption}
+              data-lb-group="wall"
+            >
+              <Picture
+                src={g.image}
+                alt={g.alt}
+                formats={['avif', 'webp']}
+                widths={[240, 360, 480, 640]}
+                sizes="(min-width: 48rem) 30vw, 50vw"
+                loading="lazy"
+                class="aspect-square h-full w-full object-cover transition-[scale] duration-500 ease-out-soft group-hover:scale-105"
+                style="object-position:center 25%"
+              />
+              <span class="wall-caption absolute inset-x-0 bottom-0 p-4 text-small font-medium text-white" data-ground="photo">{g.caption}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero — phones: full-bleed portrait photo, copy on the bottom fade.
+     Desktop: the evening stage, photo bleeding off the right edge. */
+  .hero {
+    min-height: max(40rem, 100svh);
+    display: flex;
+    align-items: flex-end;
+  }
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .hero-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--berry-ink) 50%, transparent) 0%,
+      transparent 18%,
+      transparent 38%,
+      color-mix(in srgb, var(--berry-ink) 80%, transparent) 62%,
+      var(--berry-ink) 92%
+    );
+  }
+  .hero-copy {
+    padding-top: 112px;
+    padding-bottom: var(--space-12);
+  }
+  @media (width >= 64rem) {
+    .hero {
+      min-height: min(56rem, max(40rem, 100svh));
+      align-items: center;
+    }
+    .hero-photo {
+      left: auto;
+      width: 50%;
+    }
+    .hero-fade {
+      background:
+        linear-gradient(90deg, var(--berry-ink) 0%, transparent 32%),
+        linear-gradient(180deg, color-mix(in srgb, var(--berry-ink) 50%, transparent) 0%, transparent 20%, transparent 70%, color-mix(in srgb, var(--berry-ink) 70%, transparent) 100%);
+    }
+    .hero-copy {
+      padding-block: 120px var(--space-16);
+    }
+  }
+  .reels-row { scrollbar-width: none; }
+  .reels-row::-webkit-scrollbar { display: none; }
+  .meet-sticker { box-shadow: var(--sticker-edge); }
+  .wall-caption {
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--berry-ink) 88%, transparent));
+    padding-top: var(--space-12);
+    opacity: 0;
+    translate: 0 8px;
+    transition: opacity 200ms, translate 200ms var(--ease-out-soft);
+  }
+  .wall-item:hover .wall-caption,
+  .wall-item:focus-visible .wall-caption {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @media (hover: none) {
+    .wall-caption { opacity: 1; translate: 0 0; }
+  }
+</style>

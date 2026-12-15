@@ -1,0 +1,36 @@
+---
+/** Numbered steps ("How booking works."). Stacks on phones, sits in a row from tablet up. */
+interface Step { title: string; text: string }
+interface Props { steps: Step[]; class?: string }
+const { steps, class: cls } = Astro.props;
+---
+<ol class:list={['steps grid gap-8 md:gap-6', cls]} style={`--cols:${steps.length}`}>
+  {steps.map((step, i) => (
+    <li class="step relative flex gap-4 md:flex-col" data-reveal style={`--reveal-i:${i}`}>
+      <span class="step-num tilt grid h-12 w-16 flex-none place-items-center rounded-pill bg-rosie-rose font-display text-subhead font-bold text-white shadow-(--g-edge)" aria-hidden="true">
+        {String(i + 1).padStart(2, '0')}
+      </span>
+      <div class="flex flex-col gap-2">
+        <h3 class="text-subhead"><span class="sr-only">Step {i + 1}: </span>{step.title}</h3>
+        <p class="text-base text-(--g-soft)">{step.text}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  @media (width >= 48rem) {
+    .steps {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+    /* dashed cue line between the number stickers */
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 24px;
+      left: 88px;
+      right: 0;
+      border-top: 2px dashed var(--g-line);
+    }
+  }
+</style>

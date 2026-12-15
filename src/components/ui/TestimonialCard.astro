@@ -1,0 +1,27 @@
+---
+/** A client's kind words. Only publish real reviews (they also feed Review schema). */
+import Stars from './Stars.astro';
+import Quote from '@lucide/astro/icons/quote';
+interface Props {
+  quote: string;
+  name: string;
+  /** e.g. "Wedding · Tagaytay" */
+  event?: string;
+  rating?: number;
+  class?: string;
+}
+const { quote, name, event, rating = 5, class: cls } = Astro.props;
+---
+<figure class:list={['card flex h-full flex-col gap-4 p-6', cls]}>
+  <div class="flex items-center justify-between">
+    <Stars rating={rating} />
+    <Quote size={32} aria-hidden="true" class="fill-rose-100 text-rose-100" />
+  </div>
+  <blockquote class="grow text-lead text-body">
+    <p>“{quote}”</p>
+  </blockquote>
+  <figcaption class="flex flex-col gap-1 border-t border-champagne-200 pt-4">
+    <span class="font-display text-card-title text-berry-ink">{name}</span>
+    {event && <span class="label">{event}</span>}
+  </figcaption>
+</figure>

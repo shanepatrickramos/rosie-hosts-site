@@ -1,0 +1,29 @@
+---
+/**
+ * The sign-off band. EVERY page ends here (BaseLayout renders it), like every post ends on the sticker.
+ */
+import Logo from '@/components/ui/Logo.astro';
+import StickerButton from '@/components/ui/StickerButton.astro';
+import Instagram from '@/components/icons/Instagram.astro';
+import Facebook from '@/components/icons/Facebook.astro';
+import { site } from '@/lib/site';
+
+interface Props { showCta?: boolean }
+const { showCta = true } = Astro.props;
+---
+<section data-ground="ink" data-sticky-end class="section-y" aria-labelledby="signoff-title">
+  <div class="wrap flex flex-col items-center gap-8 text-center">
+    <div class="p-6" data-reveal="sticker"><Logo ground="dark" width={220} /></div>
+    <h2 id="signoff-title" class="text-big-headline">Let's make it <em class="accent">memorable.</em></h2>
+    {showCta && (
+      <StickerButton href="/book" size="lg" track="cta_check_date" data-track-location="signoff">Check my date</StickerButton>
+    )}
+    <div class="flex flex-col items-center gap-2">
+      <div class="flex items-center gap-2 text-champagne-200">
+        <a href={site.instagram} class="grid size-tap place-items-center rounded-pill hover:text-white" aria-label="Rosie Hosts on Instagram" rel="noopener" target="_blank"><Instagram size={24} /></a>
+        <a href={site.facebook} class="grid size-tap place-items-center rounded-pill hover:text-white" aria-label="Rosie Hosts on Facebook" rel="noopener" target="_blank"><Facebook size={24} /></a>
+      </div>
+      <p class="text-base text-muted-on-ink">{site.handle} · {site.hashtag}</p>
+    </div>
+  </div>
+</section>

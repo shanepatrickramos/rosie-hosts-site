@@ -1,0 +1,66 @@
+---
+/**
+ * FAQ accordion built on native <details>: keyboard and screen-reader friendly with zero JS.
+ * Items sharing a `name` close each other. Answers accept HTML (from Markdown content).
+ */
+import Plus from '@lucide/astro/icons/plus';
+interface Item { q: string; a: string }
+interface Props { items: Item[]; name?: string; class?: string }
+const { items, name, class: cls } = Astro.props;
+---
+<div class:list={['accordion card divide-y divide-champagne-200 overflow-hidden', cls]}>
+  {items.map((item) => (
+    <details name={name} class="group">
+      <summary class="flex min-h-16 list-none items-center justify-between gap-4 px-6 py-4 font-display text-card-title text-berry-ink">
+        <span>{item.q}</span>
+        <span class="accordion-icon grid size-8 flex-none place-items-center rounded-pill bg-rose-50 text-rose-600">
+          <Plus size={18} aria-hidden="true" />
+        </span>
+      </summary>
+      <div class="accordion-body max-w-prose px-6 pb-6 text-base text-soft" set:html={item.a} />
+    </details>
+  ))}
+</div>
+
+<style>
+  summary:focus-visible {
+    outline-offset: -4px;
+    border-radius: var(--radius-md);
+  }
+  .accordion-icon {
+    transition: rotate 220ms var(--ease-pop), background-color 150ms, color 150ms;
+  }
+  details[open] .accordion-icon {
+    rotate: 45deg;
+    background: var(--rose-600);
+    color: var(--white);
+  }
+  summary:hover .accordion-icon {
+    background: var(--rose-100);
+  }
+  details[open] summary:hover .accordion-icon {
+    background: var(--rose-700);
+  }
+  .accordion-body :global(a) {
+    color: var(--rose-600);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .accordion-body :global(p + p) {
+    margin-top: var(--space-3);
+  }
+  /* Smooth open/close where the browser supports it; instant elsewhere. */
+  @media (prefers-reduced-motion: no-preference) {
+    .accordion {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition: block-size 260ms var(--ease-out-soft), content-visibility 260ms allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+</style>

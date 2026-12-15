@@ -1,0 +1,114 @@
+---
+/**
+ * Site header. Sticker logo left, nav, one "Check my date" pill.
+ * `overlay` pages (home, event pages) start transparent over the hero photo, then turn
+ * solid champagne with a hairline on scroll. While the hero is in view the header pill
+ * stays quiet, so the hero keeps the screen's one rose CTA.
+ */
+import Logo from '@/components/ui/Logo.astro';
+import Menu from '@lucide/astro/icons/menu';
+import { site } from '@/lib/site';
+
+interface Props { overlay?: boolean; hideCta?: boolean }
+const { overlay = false, hideCta = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+<header class="site-header fixed inset-x-0 top-0 z-50" data-ground={overlay ? 'photo' : 'champagne'} data-overlay={overlay ? '' : undefined}>
+  <div class="wrap flex h-16 items-center justify-between gap-4 lg:h-[72px]">
+    <a href="/" class="relative block flex-none rounded-pill" aria-label="Rosie Hosts home">
+      <span class="header-logo-light block"><Logo ground="light" width={128} loading="eager" /></span>
+      {overlay && <span class="header-logo-dark block" aria-hidden="true"><Logo ground="dark" width={128} loading="eager" /></span>}
+    </a>
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {site.nav.map((item) => (
+          <li>
+            <a href={item.href} class="nav-link" aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      {!hideCta && (
+        <a href="/book" class="btn header-cta hidden sm:inline-flex" data-track="cta_check_date" data-track-location="header">Check my date</a>
+      )}
+      <button type="button" class="menu-btn grid size-12 place-items-center rounded-pill lg:hidden" aria-label="Open menu" aria-haspopup="dialog" aria-controls="site-menu" data-menu-open>
+        <Menu size={24} aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header[data-overlay]');
+  if (header) {
+    const update = () => {
+      header.dataset.ground = window.scrollY > 24 ? 'champagne' : 'photo';
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+</script>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid transparent;
+    background-origin: border-box;
+    background-repeat: no-repeat;
+    transition: background-color 200ms, border-color 200ms, color 200ms;
+  }
+  .site-header[data-ground='champagne'] {
+    border-bottom-color: var(--champagne-200);
+  }
+  /* a soft top scrim keeps the nav readable over any hero photo */
+  .site-header[data-ground='photo'] {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--berry-ink) 64%, transparent), transparent);
+  }
+  .header-logo-dark {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  [data-ground='photo'] .header-logo-dark { display: block; }
+  [data-ground='photo'] .header-logo-light { visibility: hidden; }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+    color: var(--g-heading);
+    transition: background-color 150ms, color 150ms;
+  }
+  .nav-link:hover { background: var(--rose-50); color: var(--rose-700); }
+  [data-ground='photo'] .nav-link:hover { background: var(--white); color: var(--berry-ink); }
+  .nav-link[aria-current='page'] {
+    color: var(--g-link);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+  }
+  .header-cta {
+    border: 1px solid transparent;
+    min-height: 44px;
+    padding-block: var(--space-2);
+  }
+  [data-ground='photo'] .header-cta {
+    --btn-bg: transparent;
+    --btn-fg: var(--white);
+    --btn-edge: var(--shadow-none);
+    border-color: var(--champagne-200);
+  }
+  [data-ground='photo'] .header-cta:hover {
+    --btn-bg: var(--white);
+    --btn-fg: var(--berry-ink);
+  }
+  .menu-btn {
+    color: var(--g-heading);
+    border: 1px solid var(--g-line);
+  }
+  [data-ground='photo'] .menu-btn { border-color: var(--champagne-200); }
+</style>

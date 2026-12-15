@@ -1,0 +1,11 @@
+---
+import Star from '@lucide/astro/icons/star';
+interface Props { rating?: number; size?: number }
+const { rating = 5, size = 16 } = Astro.props;
+const full = Math.round(rating);
+---
+<span class="inline-flex items-center gap-1" role="img" aria-label={`Rated ${rating} out of 5`}>
+  {Array.from({ length: 5 }, (_, i) => (
+    <Star size={size} aria-hidden="true" class={i < full ? 'fill-rosie-rose text-rosie-rose' : 'text-champagne-300'} />
+  ))}
+</span>

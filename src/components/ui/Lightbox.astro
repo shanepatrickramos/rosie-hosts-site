@@ -1,0 +1,211 @@
+---
+/**
+ * One accessible media viewer per page (included by BaseLayout). Anything with
+ * `data-lb-src` opens it: images, self-hosted reels (`video`) and lazy embeds (`embed`).
+ * Native <dialog>: focus is trapped, Esc closes, focus returns to the trigger.
+ * Arrow keys move through items sharing a `data-lb-group`.
+ */
+import X from '@lucide/astro/icons/x';
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+---
+<dialog id="rh-lightbox" class="lightbox" aria-label="Media viewer" data-ground="ink">
+  <div class="lightbox-inner">
+    <div class="lightbox-bar">
+      <p class="lightbox-count label" data-lb-count></p>
+      <button type="button" class="lightbox-btn" data-lb-close aria-label="Close viewer"><X size={24} aria-hidden="true" /></button>
+    </div>
+    <div class="lightbox-stage" data-lb-stage></div>
+    <div class="lightbox-foot">
+      <button type="button" class="lightbox-btn" data-lb-prev aria-label="Previous"><ChevronLeft size={24} aria-hidden="true" /></button>
+      <p class="lightbox-caption" data-lb-caption aria-live="polite"></p>
+      <button type="button" class="lightbox-btn" data-lb-next aria-label="Next"><ChevronRight size={24} aria-hidden="true" /></button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { track } from '@/lib/track';
+
+  const dialog = document.getElementById("rh-lightbox") as HTMLDialogElement | null;
+  if (dialog) {
+    const stage = dialog.querySelector<HTMLElement>('[data-lb-stage]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-lb-caption]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-lb-count]')!;
+    const prev = dialog.querySelector<HTMLButtonElement>('[data-lb-prev]')!;
+    const next = dialog.querySelector<HTMLButtonElement>('[data-lb-next]')!;
+    let items: HTMLElement[] = [];
+    let index = 0;
+    let opener: HTMLElement | null = null;
+
+    const render = () => {
+      const el = items[index];
+      if (!el) return;
+      const { lbType = 'image', lbSrc = '', lbAlt = '', lbCaption = '', lbPoster } = el.dataset;
+      stage.replaceChildren();
+      let media: HTMLElement;
+      if (lbType === 'video') {
+        const v = document.createElement('video');
+        v.src = lbSrc;
+        v.controls = true;
+        v.playsInline = true;
+        v.preload = 'metadata';
+        if (lbPoster) v.poster = lbPoster;
+        v.setAttribute('aria-label', lbCaption || lbAlt);
+        media = v;
+        // The viewer only opens from a tap/click, so this is user-initiated playback.
+        void v.play().catch(() => {});
+      } else if (lbType === 'embed') {
+        const f = document.createElement('iframe');
+        f.src = lbSrc;
+        f.title = lbCaption || lbAlt || 'Reel';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.loading = 'lazy';
+        media = f;
+      } else {
+        const i = document.createElement('img');
+        i.src = lbSrc;
+        i.alt = lbAlt;
+        i.decoding = 'async';
+        media = i;
+      }
+      media.className = `lightbox-media lightbox-media-${lbType}`;
+      stage.append(media);
+      caption.textContent = lbCaption;
+      const many = items.length > 1;
+      count.textContent = many ? `${index + 1} / ${items.length}` : '';
+      prev.hidden = next.hidden = !many;
+      if (lbType !== 'image') track('reel_play', { title: lbCaption, src: lbSrc });
+    };
+
+    const go = (step: number) => {
+      if (items.length < 2) return;
+      index = (index + step + items.length) % items.length;
+      render();
+    };
+
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-lb-src]');
+      if (!trigger) return;
+      e.preventDefault();
+      opener = trigger;
+      const group = trigger.dataset.lbGroup;
+      items = group
+        ? Array.from(document.querySelectorAll<HTMLElement>(`[data-lb-group="${group}"]`)).filter((n) => n.offsetParent !== null)
+        : [trigger];
+      index = Math.max(0, items.indexOf(trigger));
+      render();
+      dialog.showModal();
+    });
+
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close(); // backdrop
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') go(-1);
+      if (e.key === 'ArrowRight') go(1);
+    });
+    dialog.addEventListener('close', () => {
+      stage.replaceChildren(); // stops any playing video/embed
+      opener?.focus();
+    });
+  }
+</script>
+
+<style is:global>
+  html:has(dialog.lightbox[open]) {
+    overflow: hidden;
+  }
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--berry-ink);
+    color: var(--champagne);
+  }
+  .lightbox::backdrop {
+    background: var(--berry-ink);
+  }
+  .lightbox[open] {
+    display: block;
+  }
+  .lightbox-inner {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-4);
+  }
+  .lightbox-bar,
+  .lightbox-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 48px;
+  }
+  .lightbox-stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+  }
+  .lightbox-media {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: var(--radius-lg);
+    object-fit: contain;
+    background: var(--berry-ink);
+  }
+  .lightbox-media-video,
+  .lightbox-media-embed {
+    height: 100%;
+    aspect-ratio: 9 / 16;
+    border: 0;
+  }
+  .lightbox-caption {
+    flex: 1;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-card-title);
+    color: var(--white);
+  }
+  .lightbox-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--g-line);
+    color: var(--champagne);
+    cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+  .lightbox-btn:hover {
+    background: var(--champagne);
+    color: var(--berry-ink);
+  }
+  .lightbox-btn:focus-visible {
+    border-radius: var(--radius-pill);
+  }
+  .lightbox-btn[hidden] {
+    display: grid;
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox[open] .lightbox-stage {
+      animation: lb-in 260ms var(--ease-out-soft);
+    }
+    @keyframes lb-in {
+      from { opacity: 0; scale: 0.97; }
+    }
+  }
+</style>

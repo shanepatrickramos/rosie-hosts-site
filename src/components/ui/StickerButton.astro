@@ -1,0 +1,41 @@
+---
+/**
+ * The brand button: a pill on a hard offset edge. It peels on hover and sticks down on press.
+ * Only ONE variant="primary" (rose) per screen/section. `gold` is for the VIP package only.
+ * Renders <a> when `href` is set, otherwise <button>.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'outline' | 'white' | 'gold' | 'ink';
+type Props = {
+  variant?: Variant;
+  size?: 'md' | 'lg';
+  block?: boolean;
+  href?: string;
+  /** analytics event fired on click (see src/lib/track.ts) */
+  track?: string;
+  class?: string;
+} & Omit<HTMLAttributes<'a'> & HTMLAttributes<'button'>, 'class'>;
+
+const { variant = 'primary', size = 'md', block = false, href, track, class: cls, ...rest } = Astro.props;
+const classes = [
+  'btn',
+  variant !== 'primary' && `btn-${variant}`,
+  size === 'lg' && 'btn-lg',
+  block && 'btn-block',
+  cls,
+];
+---
+{
+  href ? (
+    <a href={href} class:list={classes} data-track={track} {...rest}>
+      <slot name="icon" />
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class:list={classes} data-track={track} {...rest}>
+      <slot name="icon" />
+      <slot />
+    </button>
+  )
+}

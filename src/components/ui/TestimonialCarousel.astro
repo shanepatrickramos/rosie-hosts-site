@@ -1,0 +1,128 @@
+---
+/**
+ * Swipeable testimonial carousel. Scroll-snap does the swiping (touch, trackpad, Shift+wheel);
+ * buttons and arrow keys move one card; autoplay advances every 7s and is paused on hover,
+ * focus, a tap on Pause, or `prefers-reduced-motion`. (WCAG 2.2.2)
+ */
+import TestimonialCard from './TestimonialCard.astro';
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
+
+interface Item { quote: string; name: string; eventLabel: string; rating: number }
+interface Props { items: Item[]; label?: string; id?: string }
+const { items, label = 'Kind words from clients', id = 'testimonials' } = Astro.props;
+---
+<div class="carousel flex flex-col gap-6" role="region" aria-roledescription="carousel" aria-label={label} data-carousel id={id}>
+  <div class="carousel-track flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:gap-6" data-track tabindex="0" aria-label="Testimonials, use arrow keys to move">
+    {items.map((t, i) => (
+      <div class="carousel-slide flex-none snap-start" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
+        <TestimonialCard quote={t.quote} name={t.name} event={t.eventLabel} rating={t.rating} />
+      </div>
+    ))}
+  </div>
+  <div class="flex items-center justify-between gap-4">
+    <p class="label tabular-nums" aria-live="polite" data-status>1 / {items.length}</p>
+    <div class="flex items-center gap-2">
+      <button type="button" class="carousel-btn" data-toggle aria-label="Pause auto-advance">
+        <Pause size={20} aria-hidden="true" class="icon-pause" />
+        <Play size={20} aria-hidden="true" class="icon-play" />
+      </button>
+      <button type="button" class="carousel-btn" data-prev aria-label="Previous testimonial"><ChevronLeft size={22} aria-hidden="true" /></button>
+      <button type="button" class="carousel-btn" data-next aria-label="Next testimonial"><ChevronRight size={22} aria-hidden="true" /></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const slides = Array.from(track.children) as HTMLElement[];
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let userPaused = reduce;
+    let hoverPaused = false;
+    let timer: number | undefined;
+
+    const current = () => {
+      const left = track.scrollLeft;
+      let best = 0;
+      slides.forEach((s, i) => {
+        if (Math.abs(s.offsetLeft - track.offsetLeft - left) < Math.abs(slides[best]!.offsetLeft - track.offsetLeft - left)) best = i;
+      });
+      return best;
+    };
+    const maxIndex = () => {
+      // last index whose snap position is reachable
+      const max = track.scrollWidth - track.clientWidth;
+      return Math.max(0, slides.findIndex((s) => s.offsetLeft - track.offsetLeft >= max - 2)) || slides.length - 1;
+    };
+    const go = (i: number) => {
+      const last = maxIndex();
+      index = i > last ? 0 : i < 0 ? last : i;
+      track.scrollTo({ left: slides[index]!.offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    const setStatus = () => {
+      index = current();
+      status.textContent = `${index + 1} / ${slides.length}`;
+    };
+    const paint = () => {
+      toggle.toggleAttribute('data-paused', userPaused);
+      toggle.setAttribute('aria-label', userPaused ? 'Play auto-advance' : 'Pause auto-advance');
+    };
+    const schedule = () => {
+      window.clearInterval(timer);
+      if (!userPaused && !hoverPaused) timer = window.setInterval(() => go(index + 1), 7000);
+    };
+
+    root.querySelector('[data-prev]')!.addEventListener('click', () => { go(index - 1); schedule(); });
+    root.querySelector('[data-next]')!.addEventListener('click', () => { go(index + 1); schedule(); });
+    toggle.addEventListener('click', () => { userPaused = !userPaused; paint(); schedule(); });
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+    });
+    let t: number | undefined;
+    track.addEventListener('scroll', () => { window.clearTimeout(t); t = window.setTimeout(setStatus, 80); }, { passive: true });
+    root.addEventListener('pointerenter', () => { hoverPaused = true; schedule(); });
+    root.addEventListener('pointerleave', () => { hoverPaused = false; schedule(); });
+    root.addEventListener('focusin', () => { hoverPaused = true; schedule(); });
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) { hoverPaused = false; schedule(); } });
+    // only run while on screen
+    new IntersectionObserver(([e]) => { hoverPaused = !e!.isIntersecting; schedule(); }).observe(root);
+    paint();
+  });
+</script>
+
+<style>
+  .carousel-track {
+    scrollbar-width: none;
+    scroll-padding-inline: 0;
+  }
+  .carousel-track::-webkit-scrollbar { display: none; }
+  .carousel-track:focus-visible { outline-offset: 4px; border-radius: var(--radius-lg); }
+  .carousel-slide { width: min(85%, 22rem); }
+  @media (width >= 48rem) { .carousel-slide { width: calc((100% - 2 * var(--space-6)) / 3); } }
+  .carousel-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--champagne-300);
+    background: var(--white);
+    color: var(--berry-ink);
+    box-shadow: 0 3px 0 var(--champagne-300);
+    cursor: pointer;
+    transition: translate 120ms, box-shadow 120ms, background-color 150ms;
+  }
+  .carousel-btn:hover { background: var(--rose-50); }
+  .carousel-btn:active { translate: 0 3px; box-shadow: var(--shadow-none); }
+  .carousel-btn:focus-visible { border-radius: var(--radius-pill); }
+  .icon-play { display: none; }
+  [data-paused] .icon-play { display: block; }
+  [data-paused] .icon-pause { display: none; }
+</style>

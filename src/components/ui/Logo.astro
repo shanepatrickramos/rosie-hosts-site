@@ -1,0 +1,30 @@
+---
+/**
+ * The #RosieHosts sticker. Always the kit PNG, never retyped. The file is already tilted.
+ * Min width 120px; below that use <ProfileMark>. Keep clear space = pill height around it.
+ */
+import { Image } from 'astro:assets';
+import light from '@/assets/logos/rosiehosts-logo.png';
+import onRose from '@/assets/logos/rosiehosts-logo-on-rose.png';
+import onDark from '@/assets/logos/rosiehosts-logo-on-dark.png';
+
+interface Props {
+  ground?: 'light' | 'rose' | 'dark';
+  width?: number;
+  loading?: 'eager' | 'lazy';
+  class?: string;
+}
+const { ground = 'light', width = 160, loading = 'lazy', class: cls } = Astro.props;
+const src = { light, rose: onRose, dark: onDark }[ground];
+const w = Math.max(120, width);
+---
+<Image
+  src={src}
+  alt="#RosieHosts"
+  width={w}
+  densities={[1, 2, 3]}
+  loading={loading}
+  decoding={loading === 'eager' ? 'sync' : 'async'}
+  class:list={['logo block h-auto select-none', cls]}
+  style={`width:${w}px;max-width:none`}
+/>

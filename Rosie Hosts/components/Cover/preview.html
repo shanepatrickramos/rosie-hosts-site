@@ -1,0 +1,42 @@
+<!-- @dsCard height=320 -->
+<div class="cv">
+  <svg class="art" viewBox="0 0 960 320" aria-hidden="true">
+    <!--
+      blocks: rosie-rose pill 400x112 on a rose-700 edge (sticker-edge), berry-ink slab 256x200 (radius-lg), gold pill 112x36 (the 5% VIP accent), champagne ground
+      arrangement: one big sticker pill at sticker-tilt (-4deg) crossing the zone, the evening-stage slab bleeding off the top-right, a small gold pill below it
+      pattern: pills and dots. The README says the pill is the brand's shape, and the dots are the middle dot in labels like "01 · ABOUT"
+      scales: dots 12px (space-3) at a 24px pitch (space-6), slab corners radius-lg, pill corners half their height (radius-pill)
+    -->
+    <rect class="ink lg" x="728" y="-24" width="256" height="200"/>
+    <g class="dots">
+      <circle cx="526" cy="48" r="6"/><circle cx="550" cy="48" r="6"/><circle cx="574" cy="48" r="6"/><circle cx="598" cy="48" r="6"/><circle cx="622" cy="48" r="6"/><circle cx="646" cy="48" r="6"/>
+      <circle cx="526" cy="72" r="6"/><circle cx="550" cy="72" r="6"/><circle cx="574" cy="72" r="6"/><circle cx="598" cy="72" r="6"/><circle cx="622" cy="72" r="6"/><circle cx="646" cy="72" r="6"/>
+    </g>
+    <g transform="rotate(-4 716 196)">
+      <rect class="edge" x="516" y="149" width="400" height="112" rx="56" ry="56"/>
+      <rect class="rose" x="516" y="140" width="400" height="112" rx="56" ry="56"/>
+    </g>
+    <g transform="rotate(-4 864 284)">
+      <rect class="gold" x="808" y="266" width="112" height="36" rx="18" ry="18"/>
+    </g>
+  </svg>
+  <div class="txt">
+    <div class="nm">Rosie<br>Hosts</div>
+    <div class="tg">Let's make it memorable.</div>
+  </div>
+</div>
+<style>
+  html, body { margin: 0; }
+  .cv { position: relative; width: 960px; height: 320px; overflow: hidden; background: var(--champagne); }
+  .art { position: absolute; inset: 0; width: 960px; height: 320px; }
+  .rose { fill: var(--rosie-rose); }
+  .edge { fill: var(--rose-700); }
+  .ink { fill: var(--berry-ink); }
+  .gold { fill: var(--gold); }
+  .dots circle { fill: var(--rose-300); }
+  .lg { rx: var(--radius-lg); ry: var(--radius-lg); }
+  .txt { position: absolute; left: var(--space-12); bottom: var(--space-8); max-width: 440px; }
+  .nm { font-family: var(--font-display); font-weight: 700; font-size: 120px; line-height: .95; color: var(--berry-ink); }
+  .tg { margin-top: var(--space-3); font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--text-muted); }
+</style>
+<script>/* static cover */</script>

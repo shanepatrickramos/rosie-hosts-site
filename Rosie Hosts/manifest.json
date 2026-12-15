@@ -1,0 +1,133 @@
+{
+  "manifestVersion": 3,
+  "name": "Rosie Hosts",
+  "namespace": "RosieHosts",
+  "files": [
+    "assets/Logos/README.md",
+    "assets/Photos/README.md",
+    "components/EventPost/README.md",
+    "fonts/BricolageGrotesque-Variable.woff2",
+    "fonts/Fredoka-Variable.woff2",
+    "fonts/InstrumentSerif-Italic.woff2",
+    "fonts/InstrumentSerif-Regular.woff2",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "EventPost",
+      "group": "Social",
+      "summary": "The three social layouts from the guide's \"In use\" page: a booking announcement post, an event recap post and a reel cover."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "rosiehosts-logo.png",
+        "rosiehosts-logo-on-rose.png",
+        "rosiehosts-logo-on-dark.png",
+        "rosiehosts-profile.png",
+        "rosiehosts-profile-square.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/rosiehosts-logo.png",
+          "id": "656705f7bc2d6d30c78afcc0a5ba8a76"
+        },
+        {
+          "path": "assets/Logos/rosiehosts-logo-on-rose.png",
+          "id": "503311bc3ddef1a19b70af9ef2e37e1d"
+        },
+        {
+          "path": "assets/Logos/rosiehosts-logo-on-dark.png",
+          "id": "47b476e87dcc949d1154ec668d9a882a"
+        },
+        {
+          "path": "assets/Logos/rosiehosts-profile.png",
+          "id": "d5e7bb1730c3cbfd4843634c977a3cb8"
+        },
+        {
+          "path": "assets/Logos/rosiehosts-profile-square.png",
+          "id": "93987c36536dd3213d602d4bbda553a6"
+        }
+      ]
+    },
+    {
+      "name": "Photos",
+      "order": [
+        "rosie-on-the-mic.jpg",
+        "rosie-laughing.jpg",
+        "rosie-smiling.jpg"
+      ],
+      "files": [
+        {
+          "path": "assets/Photos/rosie-on-the-mic.jpg",
+          "id": "50a9caa6ada9d3e0ee17156252863d35"
+        },
+        {
+          "path": "assets/Photos/rosie-laughing.jpg",
+          "id": "dda51b4c9a00f14e5482bb3405ef31d1"
+        },
+        {
+          "path": "assets/Photos/rosie-smiling.jpg",
+          "id": "68644f8cf485fe25a273ff456c632e70"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Logos/rosiehosts-logo-on-dark.png": {
+        "store": "blob",
+        "id": "47b476e87dcc949d1154ec668d9a882a",
+        "bytes": 70634,
+        "type": "image/png"
+      },
+      "assets/Logos/rosiehosts-logo-on-rose.png": {
+        "store": "blob",
+        "id": "503311bc3ddef1a19b70af9ef2e37e1d",
+        "bytes": 70824,
+        "type": "image/png"
+      },
+      "assets/Logos/rosiehosts-logo.png": {
+        "store": "blob",
+        "id": "656705f7bc2d6d30c78afcc0a5ba8a76",
+        "bytes": 81928,
+        "type": "image/png"
+      },
+      "assets/Logos/rosiehosts-profile-square.png": {
+        "store": "blob",
+        "id": "93987c36536dd3213d602d4bbda553a6",
+        "bytes": 34865,
+        "type": "image/png"
+      },
+      "assets/Logos/rosiehosts-profile.png": {
+        "store": "blob",
+        "id": "d5e7bb1730c3cbfd4843634c977a3cb8",
+        "bytes": 58927,
+        "type": "image/png"
+      },
+      "assets/Photos/rosie-laughing.jpg": {
+        "store": "blob",
+        "id": "dda51b4c9a00f14e5482bb3405ef31d1",
+        "bytes": 85291,
+        "type": "image/jpeg"
+      },
+      "assets/Photos/rosie-on-the-mic.jpg": {
+        "store": "blob",
+        "id": "50a9caa6ada9d3e0ee17156252863d35",
+        "bytes": 133468,
+        "type": "image/jpeg"
+      },
+      "assets/Photos/rosie-smiling.jpg": {
+        "store": "blob",
+        "id": "68644f8cf485fe25a273ff456c632e70",
+        "bytes": 109327,
+        "type": "image/jpeg"
+      }
+    },
+    "blobBytesUsed": 645264
+  }
+}
