@@ -112,9 +112,11 @@ The form on `/book` sends inquiries to `/api/inquiry`, which forwards them to a 
 2. In Vercel: Project → Settings → Environment Variables → add `GHL_WEBHOOK_URL` with that URL (Production and Preview) → redeploy.
 3. Submit a test inquiry, then map the fields in GoHighLevel (first_name, last_name, phone, email, event_type, event_date, …).
 
-Without `GHL_WEBHOOK_URL` the form still works and shows the thank-you page; the inquiry is only written to the server log (Vercel → Logs). Locally, copy `.env.example` to `.env`.
+Without `GHL_WEBHOOK_URL` the form still works locally and shows the thank-you page; the inquiry is only written to the server log (Vercel → Logs). Locally, copy `.env.example` to `.env`.
 
-Spam protection: a hidden honeypot field plus server-side validation.
+**Backup when the CRM is down.** In production, if the webhook is missing or fails, the raw lead is emailed to Rosie through [Resend](https://resend.com): set `RESEND_API_KEY`, `LEAD_ALERT_TO` (Rosie's inbox) and `LEAD_ALERT_FROM` (a sender on a domain verified in Resend) in Vercel. If neither the webhook nor the email lands, the visitor is told it didn't go through and pointed to Messenger, so no lead is silently lost.
+
+Spam protection: a hidden honeypot field (ignored by password managers) plus server-side validation. Marketing links can carry `utm_*` parameters; they are kept for the visit and sent with the inquiry.
 
 ---
 
@@ -122,7 +124,7 @@ Spam protection: a hidden honeypot field plus server-side validation.
 
 1. Push this folder to a GitHub repository.
 2. In [Vercel](https://vercel.com/new), import the repository. The framework (Astro) is detected automatically; no build settings needed.
-3. Add the environment variables: `GHL_WEBHOOK_URL`, and `SITE_URL` (e.g. `https://rosiehosts.com`).
+3. Add the environment variables: `GHL_WEBHOOK_URL`, `SITE_URL` (e.g. `https://rosiehosts.com`) and, for the lead backup email, `RESEND_API_KEY`, `LEAD_ALERT_TO`, `LEAD_ALERT_FROM`.
 4. Deploy. Every push to the main branch redeploys; every pull request gets a preview link.
 5. Add the domain under Project → Settings → Domains, then update `SITE_URL`, `public/robots.txt` and the fallback in `astro.config.mjs`.
 
