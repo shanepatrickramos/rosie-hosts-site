@@ -1,0 +1,202 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import { site } from '@/lib/site';
+
+const crumbs = [{ name: 'Privacy', path: '/privacy' }];
+
+const toc = [
+  { id: 'who', label: 'Who I am' },
+  { id: 'collect', label: 'What I collect' },
+  { id: 'why', label: 'Why I use it' },
+  { id: 'where', label: 'Where it goes' },
+  { id: 'keep', label: 'How long I keep it' },
+  { id: 'cookies', label: 'Analytics and cookies' },
+  { id: 'safe', label: 'Keeping it safe' },
+  { id: 'rights', label: 'Your rights' },
+  { id: 'contact', label: 'Contact me' },
+  { id: 'changes', label: 'Changes to this notice' },
+];
+---
+<BaseLayout
+  title="Privacy notice · Rosie Hosts by Rose Gallo, events host Philippines"
+  description="How Rosie Hosts collects, uses and protects the details you share in an inquiry, under the Philippine Data Privacy Act of 2012 (RA 10173)."
+  breadcrumbs={crumbs}
+>
+  <PageHero label="Privacy notice" title="Your details, handled with" accent="care." crumbs={crumbs}>
+    <p>The short version: I only ask for what I need to plan your event, I don't sell it, and you can ask me to fix or delete it anytime. The long version is below, in plain words.</p>
+  </PageHero>
+
+  <section data-ground="white" class="section-y" aria-label="Privacy notice">
+    <div class="wrap privacy-layout grid gap-8 lg:gap-16">
+      <nav class="privacy-toc" aria-labelledby="toc-title">
+        <div class="card p-6">
+          <h2 id="toc-title" class="label">On this page</h2>
+          <ol class="mt-3 flex flex-col">
+            {toc.map((t, i) => (
+              <li>
+                <a href={`#${t.id}`} class="toc-link flex min-h-tap items-center gap-3 text-small font-medium text-body">
+                  <span class="toc-num text-rose-600" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  {t.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </nav>
+
+      <article class="prose-rh flex max-w-prose flex-col gap-12">
+        <aside class="review-note rounded-lg border border-champagne-300 bg-champagne p-4 text-small text-body" aria-label="Draft notice">
+          <p><strong class="font-semibold text-berry-ink">Draft for review.</strong> {'{{TODO: Rosie to review this notice (ideally with a lawyer or a DPO adviser) before launch, and fill in every TODO.}}'}</p>
+        </aside>
+
+        <p class="text-small text-soft">Last updated: {'{{TODO: date, e.g. 15 January 2027}}'}</p>
+
+        <section aria-labelledby="who">
+          <h2 id="who">Who I am</h2>
+          <p>This website belongs to Rose Gallo, an events host doing business as {site.name} ({site.hashtag}) in the Philippines. I'm a sole proprietor, so when this notice says "I" or "me", it means me, personally. I'm the one who decides how your information is used, which makes me the "personal information controller" under the Data Privacy Act of 2012 (Republic Act No. 10173) and its implementing rules.</p>
+          <p>Registered business name and address: {'{{TODO: DTI business name and business address}}'}.</p>
+        </section>
+
+        <section aria-labelledby="collect">
+          <h2 id="collect">What I collect</h2>
+          <p>When you send an inquiry through my "Check my date" form, I ask for:</p>
+          <ul>
+            <li><strong>Your name</strong>, so I know who I'm talking to.</li>
+            <li><strong>Your mobile number and email</strong>, so I can reply and follow up.</li>
+            <li><strong>Your event details</strong>: event type, date, venue or city, expected number of guests, and anything else you tell me about your program.</li>
+            <li><strong>Your budget range</strong>, so I can suggest the right package.</li>
+          </ul>
+          <p>Please don't include sensitive personal information (like health details, government ID numbers or religious beliefs) in the form. I don't need it. If you message me on Messenger, Instagram or email instead, those platforms have their own privacy policies, and I'll handle what you send me the same way as below.</p>
+        </section>
+
+        <section aria-labelledby="why">
+          <h2 id="why">Why I use it</h2>
+          <p>I use your details only to:</p>
+          <ul>
+            <li>check if I'm free on your date and reply to your inquiry;</li>
+            <li>send you a quote, a booking agreement and reminders if you go ahead;</li>
+            <li>plan and host your event (your script, program flow and coordination with your coordinator);</li>
+            <li>keep basic booking and payment records that the law requires me to keep.</li>
+          </ul>
+          <p>My legal basis is your consent when you submit the form, and, once you book, what's needed to carry out our agreement and to meet my legal obligations. I will never sell or rent your information. I won't add you to a marketing list unless you say yes to that separately.</p>
+        </section>
+
+        <section aria-labelledby="where">
+          <h2 id="where">Where it goes</h2>
+          <p>Your inquiry is stored in GoHighLevel, the customer relationship management (CRM) tool I use to manage bookings, send replies and keep my calendar straight. GoHighLevel processes the data on my behalf and may store it on servers outside the Philippines. {'{{TODO: confirm GoHighLevel data location and that a data processing agreement is in place}}'}</p>
+          <p>Other than that, I only share your details when I have to:</p>
+          <ul>
+            <li>with your event coordinator or venue, but only what's needed to run your program (for example, your name and the event timeline);</li>
+            <li>with my website host and email provider, who keep this site and my inbox running;</li>
+            <li>with government authorities, only if the law requires it.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="keep">
+          <h2 id="keep">How long I keep it</h2>
+          <p>If you inquire but don't book, I keep your details for {'{{TODO: retention period for inquiries, e.g. 12 months}}'}, in case you come back to me, and then I delete them.</p>
+          <p>If you book, I keep your booking and payment records for {'{{TODO: retention period for clients, e.g. 5 years for tax records}}'}, because tax and business rules require it. After that, I delete or anonymize them.</p>
+        </section>
+
+        <section aria-labelledby="cookies">
+          <h2 id="cookies">Analytics and cookies</h2>
+          <p>Right now, this site doesn't use advertising or tracking cookies. {'{{TODO: update this section once GA4 and the Meta Pixel are installed}}'}</p>
+          <p>I plan to add Google Analytics 4 (to see which pages are useful) and the Meta Pixel (to understand which Facebook and Instagram posts bring people here). When I do, they will use cookies and similar technology to collect information like the pages you visit, your device and browser type, and roughly where you're browsing from. They don't give me your name. I'll update this section, and ask for your consent where needed, before they go live.</p>
+          <p>You can block or delete cookies in your browser settings anytime. The site still works without them.</p>
+        </section>
+
+        <section aria-labelledby="safe">
+          <h2 id="safe">Keeping it safe</h2>
+          <p>This site uses HTTPS, my accounts use strong passwords and two-factor sign-in, and only I can access your inquiry. No system is perfect, but if something ever goes wrong with your data, I'll tell you and the National Privacy Commission as the law requires.</p>
+        </section>
+
+        <section aria-labelledby="rights">
+          <h2 id="rights">Your rights</h2>
+          <p>Under the Data Privacy Act, you have the right to:</p>
+          <ul>
+            <li><strong>Be informed</strong> about how your data is used (that's this page).</li>
+            <li><strong>Access</strong> the personal information I hold about you.</li>
+            <li><strong>Correct</strong> anything that's wrong or out of date.</li>
+            <li><strong>Delete or block</strong> your information, or withdraw your consent.</li>
+            <li><strong>Object</strong> to how I'm using it.</li>
+            <li><strong>Get a copy</strong> of your data in a format you can use elsewhere.</li>
+            <li><strong>Complain</strong> to the National Privacy Commission (<a class="link" href="https://privacy.gov.ph" target="_blank" rel="noopener">privacy.gov.ph</a>) if you think I've mishandled your data.</li>
+          </ul>
+          <p>To use any of these, just message me using the details below. I'll reply within {'{{TODO: response time, e.g. 15 working days}}'}. If you've already booked, deleting some records may not be possible right away because of the legal record-keeping I mentioned above, but I'll explain exactly what I can do.</p>
+        </section>
+
+        <section aria-labelledby="contact">
+          <h2 id="contact">Contact me</h2>
+          <p>Questions about your data, or want to use your rights? Email me at {'{{TODO: privacy contact email}}'}, and put "Privacy" in the subject so it doesn't get lost between wedding inquiries.</p>
+          <p>You can also reach me through <a class="link" href={site.messenger} target="_blank" rel="noopener">Messenger</a>, but for privacy requests, email is best so we both have a record.</p>
+        </section>
+
+        <section aria-labelledby="changes">
+          <h2 id="changes">Changes to this notice</h2>
+          <p>If I change how I handle your information, I'll update this page and the "last updated" date at the top. Big changes, I'll tell you about directly if you're a current client.</p>
+        </section>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .privacy-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (width >= 64rem) {
+    .privacy-layout {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      align-items: start;
+    }
+    .privacy-toc {
+      position: sticky;
+      top: 96px;
+    }
+  }
+  .toc-link {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms, color 150ms;
+  }
+  .toc-link:hover {
+    color: var(--rose-600);
+    text-decoration-color: currentColor;
+  }
+  .toc-num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .prose-rh section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    scroll-margin-top: 96px;
+  }
+  .prose-rh h2 {
+    font-size: var(--text-subhead);
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .prose-rh p,
+  .prose-rh li {
+    color: var(--text-body);
+  }
+  .prose-rh ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-left: var(--space-6);
+    list-style: disc;
+  }
+  .prose-rh ul li::marker {
+    color: var(--rose-600);
+  }
+  .prose-rh strong {
+    font-weight: 600;
+    color: var(--berry-ink);
+  }
+  .prose-rh .review-note strong { color: var(--berry-ink); }
+</style>
